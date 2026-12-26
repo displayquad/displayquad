@@ -1,0 +1,170 @@
+==================================================
+ DisplayQuad — Installation (English / Deutsch)
+==================================================
+
+ENGLISH
+
+DisplayQuad is a small menu bar app. It splits one monitor into
+2 to 9 areas that behave like separate displays.
+
+Requirements: Mac with Apple silicon, macOS 27 or later.
+
+1. INSTALL
+   Drag "DisplayQuad" onto the "Applications" folder in this window.
+
+2. FIRST START
+   Open DisplayQuad from the Applications folder. macOS blocks the
+   first start because the app is not notarized by Apple. Click
+   "Done", not "Move to Trash". Then:
+   System Settings → "Privacy & Security" → scroll down →
+   "Open Anyway" next to DisplayQuad. macOS asks once more: click
+   "Open Anyway" again.
+
+   If macOS says the app "is damaged": delete the file and
+   download it again.
+
+3. ONE PERMISSION AND ONE SHORTCUT
+   The DisplayQuad window opens by itself the first time. Later you
+   open it with the DisplayQuad symbol in the menu bar at the top of
+   the screen (four tiles on a stand) → "Open Window…".
+   a) At the bottom of the window, click "Allow". Turn on DisplayQuad
+      in the list that opens (Screen & System Audio Recording).
+   b) If macOS offers "Quit & Reopen", choose it. Otherwise click
+      "Quit App" and open DisplayQuad again. If macOS then asks
+      whether DisplayQuad may "bypass the system private window
+      picker", click "Allow".
+   c) If ✓ Shortcut is not there yet, click "Add Shortcut" at the
+      bottom of the window. Apple's Shortcuts app opens: click
+      "Add Shortcut" there too.
+      DisplayQuad uses this shortcut to place your windows.
+   d) The bottom of the window must now show ✓ Recording and
+      ✓ Shortcut.
+
+4. BEFORE YOU SPLIT
+   - System Settings → "Desktop & Dock" → "Displays have separate
+     Spaces" must be on. If you change it, log out and back in.
+   - Display mirroring must be off.
+
+5. SPLIT
+   a) In the window, choose the monitor, the columns and the number
+      of stacked areas → "Split into … areas".
+   b) The first time you use a layout, the app asks "Keep this
+      split?". Click "Keep" within 15 seconds, and the app remembers
+      it. Otherwise the split ends and the monitor is whole again.
+   MacBook with external monitors: split the built-in display only if
+   you need to. If it is split too, everything is set up again each
+   time you open the lid.
+
+6. END A SPLIT / EMERGENCY EXIT
+   Menu bar symbol → "End Split", or press
+   Control + Option + Command + Escape (⌃⌥⌘Esc).
+   If the DisplayQuad menu is open, these keys do not work:
+   click somewhere else first, then press them.
+   If macOS shows a question during a split and you cannot click it:
+   press these keys, answer the question, then split again.
+   If the picture freezes: do not plug or unplug anything. Choose
+   "End Split" if you can, then log out and back in.
+
+7. UNINSTALL (in this order)
+   a) Switch off "Launch at Login" in the DisplayQuad window.
+   b) End the split.
+   c) Quit DisplayQuad ("Quit App").
+   d) Drag DisplayQuad from the Applications folder to the Trash.
+   e) System Settings → "Privacy & Security" → "Screen & System Audio
+      Recording": remove DisplayQuad from the list.
+   f) Shortcuts app: delete the shortcut "DisplayQuad".
+   To delete the app's own files too, delete the log folder
+   ~/Library/Logs/Teiler ("Teiler" is the internal name). To delete
+   saved layouts and settings, enter this line in "Terminal":
+       defaults delete com.displayquad.app
+
+More: https://github.com/displayquad/displayquad
+
+
+--------------------------------------------------
+DEUTSCH
+
+DisplayQuad ist ein kleines Programm in der Menüleiste. Es teilt
+einen Monitor in 2 bis 9 Bereiche, die sich wie einzelne Bildschirme
+verhalten.
+
+Voraussetzungen: Mac mit Apple-Chip, macOS 27 oder neuer.
+
+1. INSTALLIEREN
+   In diesem Fenster "DisplayQuad" auf den Ordner "Applications"
+   (= Programme) ziehen.
+
+2. ERSTES ÖFFNEN
+   DisplayQuad im Programme-Ordner öffnen. macOS blockiert den ersten
+   Start, weil die App nicht von Apple geprüft (notarisiert) ist. Die
+   Meldung mit "Fertig" schließen, nicht "In den Papierkorb legen".
+   Danach:
+   Systemeinstellungen → "Datenschutz & Sicherheit" → ganz nach
+   unten → bei DisplayQuad auf "Dennoch öffnen" klicken. macOS fragt
+   noch einmal nach: wieder "Dennoch öffnen".
+
+   Meldet macOS, die App "ist beschädigt": Datei löschen und neu
+   laden.
+
+3. EINE ERLAUBNIS UND EIN KURZBEFEHL
+   Beim ersten Start öffnet sich das Fenster von DisplayQuad von
+   selbst. Später öffnen Sie es oben in der Menüleiste über das
+   DisplayQuad-Symbol (vier Kacheln auf einem Fuß) →
+   "Fenster öffnen …".
+   a) Unten im Fenster auf "Erlauben" klicken. In der Liste, die sich
+      öffnet (Aufnahme von Bildschirm & Systemaudio), DisplayQuad
+      einschalten.
+   b) Bietet macOS "Beenden & erneut öffnen" an, das wählen. Sonst auf
+      "App beenden" klicken und DisplayQuad neu öffnen. Fragt macOS
+      danach, ob DisplayQuad "die Systemauswahl für private Fenster
+      umgehen" darf: "Erlauben".
+   c) Steht unten im Fenster noch kein ✓ Kurzbefehl, dort auf
+      "Kurzbefehl hinzufügen" klicken. Es öffnet sich Apples App
+      Kurzbefehle: Auch dort auf "Kurzbefehl hinzufügen" klicken.
+      Damit stellt DisplayQuad Ihre Fenster an ihren Platz.
+   d) Unten im Fenster muss jetzt ✓ Aufnahme und ✓ Kurzbefehl stehen.
+
+4. VOR DEM TEILEN
+   - Systemeinstellungen → "Schreibtisch & Dock" → "Monitore
+     verwenden verschiedene Spaces" muss eingeschaltet sein. Nach dem
+     Umschalten ab- und wieder anmelden.
+   - Die Bildschirm-Spiegelung muss aus sein.
+
+5. TEILEN
+   a) Im Fenster Monitor, Spalten und Zahl der Bereiche übereinander
+      wählen → "… Bereiche teilen".
+   b) Beim ersten Mal mit einer Aufteilung fragt die App "Aufteilung
+      behalten?". Innerhalb von 15 Sekunden auf "Behalten" klicken,
+      dann merkt sich die App das. Sonst endet die Teilung, und
+      der Monitor ist wieder ungeteilt.
+   MacBook mit externen Monitoren: Teilen Sie den eingebauten
+   Bildschirm nur, wenn es sein muss. Ist er mitgeteilt, baut sich nach
+   jedem Aufklappen alles neu auf.
+
+6. TEILUNG BEENDEN / NOTAUS
+   Symbol in der Menüleiste → "Teilung beenden", oder
+   Control + Option + Command + Escape (⌃⌥⌘Esc) drücken.
+   Ist das Menü von DisplayQuad offen, wirkt das Kürzel nicht:
+   erst danebenklicken, dann drücken.
+   Zeigt macOS während einer Teilung eine Frage, die sich nicht
+   anklicken lässt: Kürzel drücken, Frage beantworten, neu teilen.
+   Bleibt das Bild stehen: nichts an- oder abstecken. Möglichst
+   "Teilung beenden" wählen, dann ab- und wieder anmelden.
+
+7. DEINSTALLIEREN (in dieser Reihenfolge)
+   a) Im DisplayQuad-Fenster "Beim Anmelden starten" ausschalten.
+   b) Die Teilung beenden.
+   c) DisplayQuad beenden ("App beenden").
+   d) DisplayQuad aus dem Programme-Ordner in den Papierkorb ziehen.
+   e) Systemeinstellungen → "Datenschutz & Sicherheit" → "Aufnahme
+      von Bildschirm & Systemaudio": DisplayQuad aus der Liste
+      entfernen.
+   f) In der App Kurzbefehle den Kurzbefehl "DisplayQuad" löschen.
+   Wer auch die Dateien der App löschen möchte, löscht den
+   Protokollordner ~/Library/Logs/Teiler ("Teiler" ist der interne
+   Name).
+   Gespeicherte Aufteilungen und Einstellungen löscht diese Zeile im
+   Programm "Terminal":
+       defaults delete com.displayquad.app
+
+Mehr: https://github.com/displayquad/displayquad

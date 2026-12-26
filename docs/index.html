@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DisplayQuad – Split one monitor into separate displays on your Mac</title>
-<meta name="description" content="DisplayQuad splits a monitor into areas that macOS treats as separate displays, each with its own Spaces. Free and open source, for Macs with Apple silicon and macOS 27 or later.">
+<meta name="description" content="DisplayQuad turns one monitor into several: a film on the left, your emails on the right. Free, for Macs with an Apple chip and macOS 27 or later.">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DisplayQuad">
 <meta property="og:title" content="DisplayQuad – Split one monitor into separate displays on your Mac">
-<meta property="og:description" content="Splits a monitor into areas that macOS treats as separate displays, each with its own Spaces. Free and open source.">
+<meta property="og:description" content="DisplayQuad turns one monitor into several: a film on the left, your emails on the right. Free, for Macs with an Apple chip and macOS 27 or later.">
 <meta property="og:url" content="https://displayquad.com/">
 <meta property="og:image" content="https://displayquad.com/bilder/vorschau.png">
 <meta property="og:image:width" content="1200">
@@ -98,14 +98,27 @@ dt{font-weight:600}
 .liste dd{margin-top:2px}
 .taste{white-space:nowrap}
 .nachsatz{margin-top:28px}
-.abstand{margin-top:88px}
+
+/* Aufklappbare Abschnitte */
+#more>.breit::before{display:none}
+details{border-top:1px solid var(--linie)}
+details:last-child{border-bottom:1px solid var(--linie)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary h2{font-size:clamp(21px,2.4vw,25px);line-height:1.25;letter-spacing:-.022em}
+summary::after{content:"";flex:none;width:10px;height:10px;margin:-5px 6px 0 0;border:solid var(--tief);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(-135deg);margin-top:5px}
+summary:hover h2{color:var(--tief)}
+.inhalt{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:72px;padding:10px 0 48px}
+.inhalt>*{grid-column:2}
 
 footer{border-top:1px solid var(--linie);padding:30px 0 52px;font-size:15px;color:var(--leise)}
 footer .breit{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between}
 footer nav{display:flex;gap:24px}
 
 @media (max-width:820px){
-  .ablauf,.paar{grid-template-columns:minmax(0,1fr)}
+  .ablauf,.paar,.inhalt{grid-template-columns:minmax(0,1fr)}
+  .inhalt>*{grid-column:1}
   .ablauf{gap:36px}
   .formen{grid-template-columns:repeat(3,minmax(0,1fr))}
   .zeilen>div{grid-template-columns:minmax(0,1fr)}
@@ -121,7 +134,6 @@ footer nav{display:flex;gap:24px}
   section>.breit::before{margin-bottom:40px}
   .formen{gap:20px 16px}
   .zeilen{margin-top:40px}
-  .abstand{margin-top:64px}
 }
 </style>
 </head>
@@ -133,6 +145,7 @@ footer nav{display:flex;gap:24px}
     <nav>
       <a href="#how"><span lang="en">How it works</span><span lang="de">So funktioniert es</span></a>
       <a href="#install"><span lang="en">Install</span><span lang="de">Installieren</span></a>
+      <a href="#help"><span lang="en">Help</span><span lang="de">Hilfe</span></a>
       <a href="https://github.com/displayquad/displayquad">GitHub</a>
       <div class="sprache" role="group" aria-label="Language / Sprache">
         <button type="button" data-sprache="de" aria-pressed="false" aria-label="Deutsch">DE</button>
@@ -147,28 +160,28 @@ footer nav{display:flex;gap:24px}
   <img class="icon" src="bilder/icon.png" alt="" width="92" height="92">
   <h1>DisplayQuad</h1>
   <p class="unter">
-    <span lang="en">Splits your monitor into areas that macOS treats as separate displays.</span>
-    <span lang="de">Teilt Ihren Monitor in Bereiche, die macOS wie eigene Bildschirme behandelt.</span>
+    <span lang="en">Turns one monitor into several. A film fills the left side while you write your emails on the right.</span>
+    <span lang="de">Macht aus einem Monitor mehrere. Links läuft ein Film im Vollbild, rechts schreiben Sie Ihre E-Mails.</span>
   </p>
   <a class="knopf" href="https://github.com/displayquad/displayquad/releases/latest/download/DisplayQuad.dmg">
     <span lang="en">Download DisplayQuad</span><span lang="de">DisplayQuad herunterladen</span>
   </a>
   <p class="hinweis">
-    <span lang="en">Free · Apple silicon · macOS 27 or later</span>
-    <span lang="de">Kostenlos · Apple-Chip · ab macOS 27</span>
+    <span lang="en">Free · for Macs with an Apple chip · macOS 27 or later · <a href="#requirements">Will it run on my Mac?</a></span>
+    <span lang="de">Kostenlos · für Macs mit Apple-Chip · ab macOS 27 · <a href="#requirements">Läuft das auf meinem Mac?</a></span>
   </p>
   <figure class="film">
     <video id="film" src="bilder/schleife.mp4" poster="bilder/schleife.jpg" width="1280" height="720" autoplay muted loop playsinline
       aria-label="Simulated demo: one monitor with two areas. A swipe switches the full-screen window on the left; the right area stays as it is."></video>
     <figcaption>
-      <span><span lang="en">Simulated demo. The swipe on the left switches only the left area.</span><span lang="de">Nachgestellte Vorführung. Der Wisch links wechselt nur den linken Bereich.</span></span>
+      <span><span lang="en">Simulated demo: the left side switches, the right side stays as it is.</span><span lang="de">Nachgestellte Vorführung: Links wird umgeschaltet, rechts bleibt alles, wie es ist.</span></span>
       <button type="button" id="filmknopf"><span lang="en">Pause</span><span lang="de">Anhalten</span></button>
     </figcaption>
   </figure>
   <figure class="film">
     <img src="bilder/echt.jpg" width="2000" height="1125" loading="lazy" style="display:block;width:100%;height:auto;border-radius:8px"
       alt="Screenshot of one monitor with three areas: a document on the left, notes at the top right, a picture at the bottom right. Each area has its own menu bar.">
-    <figcaption><span><span lang="en">Real screenshot of one Studio Display with three areas. Each area has its own menu bar.</span><span lang="de">Echtes Bildschirmfoto von einem Studio Display mit drei Bereichen. Jeder Bereich hat eine eigene Menüleiste.</span></span></figcaption>
+    <figcaption><span><span lang="en">Real screenshot: one monitor with three areas. Each has its own menu bar at the top, the row with the Apple symbol.</span><span lang="de">Echtes Bildschirmfoto: ein Monitor mit drei Bereichen. Jeder hat oben seine eigene Menüleiste, die Zeile mit dem Apfel.</span></span></figcaption>
   </figure>
 </div>
 
@@ -178,16 +191,24 @@ footer nav{display:flex;gap:24px}
     <div class="ablauf">
       <ol>
         <li>
-          <h3><span lang="en">Choose a monitor</span><span lang="de">Monitor wählen</span></h3>
-          <p><span lang="en">DisplayQuad lives in the menu bar. Choose “Open Window…” there and click the monitor you want to split.</span><span lang="de">DisplayQuad sitzt in der Menüleiste. Wählen Sie dort „Fenster öffnen …“ und klicken Sie den Monitor an, den Sie teilen möchten.</span></p>
+          <h3><span lang="en">Open the window</span><span lang="de">Fenster öffnen</span></h3>
+          <p><span lang="en">Once installed, DisplayQuad sits at the very top of your screen, on the right in the row with the clock. Click the symbol with four tiles there (it looks like the picture at the top of this page), then “Open Window…”.</span><span lang="de">Nach dem Installieren sitzt DisplayQuad ganz oben am Bildschirm, rechts in der Zeile mit der Uhr. Klicken Sie dort auf das Symbol mit den vier Kacheln (es sieht aus wie das Bild ganz oben auf dieser Seite) und dann auf „Fenster öffnen …“.</span></p>
         </li>
         <li>
-          <h3><span lang="en">Set up the areas</span><span lang="de">Bereiche einstellen</span></h3>
-          <p><span lang="en">Choose the columns and the number of stacked areas. Drag a handle in the picture to change the column widths.</span><span lang="de">Wählen Sie die Spalten und die Zahl der Bereiche übereinander. Die Spaltenbreite ziehen Sie am Griff im Bild.</span></p>
+          <h3><span lang="en">Choose a layout</span><span lang="de">Aufteilung wählen</span></h3>
+          <p><span lang="en">Click the monitor you want to split. Then choose how many areas you want side by side and one above the other. To try it out, 2&nbsp;columns are enough.</span><span lang="de">Klicken Sie den Monitor an, den Sie teilen möchten. Wählen Sie dann, wie viele Bereiche nebeneinander und übereinander liegen sollen. Zum Ausprobieren genügen 2&nbsp;Spalten.</span></p>
         </li>
         <li>
-          <h3><span lang="en">Split and keep</span><span lang="de">Teilen und behalten</span></h3>
-          <p><span lang="en">Click “Split into … areas”. The first time you use a layout, the app asks “Keep this split?”. Click “Keep” within 15 seconds, and the app remembers it. Otherwise the split ends and the monitor is whole again.</span><span lang="de">Klicken Sie auf „… Bereiche teilen“. Beim ersten Mal mit einer Aufteilung fragt die App „Aufteilung behalten?“. Klicken Sie innerhalb von 15 Sekunden auf „Behalten“, dann merkt sich die App das. Sonst endet die Teilung, und der Monitor ist wieder ungeteilt.</span></p>
+          <h3><span lang="en">Split</span><span lang="de">Teilen</span></h3>
+          <p><span lang="en">Click the blue button, for example “Split into 2&nbsp;areas”. The old picture stays for a few seconds and goes dark for a moment, then the areas appear. That is normal. The first time, the app then asks “Keep this split?”: click “Keep” within 15 seconds. If you do nothing, your monitor goes back to how it was.</span><span lang="de">Klicken Sie auf den blauen Knopf, zum Beispiel „2&nbsp;Bereiche teilen“. Das alte Bild bleibt einige Sekunden stehen und wird kurz dunkel, dann erscheinen die Bereiche. Das ist normal. Beim ersten Mal fragt die App danach „Aufteilung behalten?“: Klicken Sie innerhalb von 15 Sekunden auf „Behalten“. Tun Sie nichts, ist Ihr Monitor danach wieder wie vorher.</span></p>
+        </li>
+        <li>
+          <h3><span lang="en">Arrange your windows</span><span lang="de">Fenster verteilen</span></h3>
+          <p><span lang="en">Drag a window by its top edge into an area. Click the green button in its top left corner, and it fills the whole area. That way the film plays on the left and your emails stay on the right.</span><span lang="de">Ziehen Sie ein Fenster an seinem oberen Rand in einen Bereich. Klicken Sie oben links im Fenster auf den grünen Knopf, füllt es den ganzen Bereich. So läuft links der Film, und rechts bleiben Ihre E-Mails.</span></p>
+        </li>
+        <li>
+          <h3><span lang="en">Go back to one screen</span><span lang="de">Wieder beenden</span></h3>
+          <p><span lang="en">Click the symbol with four tiles at the top, then “End Split”. Your monitor is one big screen again.</span><span lang="de">Klicken Sie oben auf das Symbol mit den vier Kacheln und dann auf „Teilung beenden“. Ihr Monitor ist wieder ein einziger großer Bildschirm.</span></p>
         </li>
       </ol>
       <div>
@@ -204,64 +225,28 @@ footer nav{display:flex;gap:24px}
     <div class="formen" id="formen"></div>
     <div class="zeilen">
       <div>
-        <h3><span lang="en">Separate Spaces in every area</span><span lang="de">Eigene Spaces in jedem Bereich</span></h3>
-        <p class="text"><span lang="en">A full-screen window fills only its area, and a swipe switches only that area. If a window is already full screen when you split, it moves into an area and stays full screen. The swipe is a macOS gesture; DisplayQuad provides the separate displays for it.</span><span lang="de">Ein Vollbild-Fenster füllt nur seinen Bereich, und ein Wisch wechselt nur diesen Bereich. Ist beim Teilen schon ein Fenster im Vollbild, zieht es in einen Bereich um und bleibt im Vollbild. Der Wisch ist eine Geste von macOS; DisplayQuad schafft dafür die getrennten Bildschirme.</span></p>
+        <h3><span lang="en">Each area on its own</span><span lang="de">Jeder Bereich für sich</span></h3>
+        <p class="text"><span lang="en">A full-screen window fills only its own area, so you still see everything next to it. Each area also has its own desktops, which Apple calls “Spaces”. You switch between them by swiping on the trackpad with three fingers, or with Control and an arrow key. The other areas stay as they are.</span><span lang="de">Ein Fenster im Vollbild füllt nur seinen Bereich, alles daneben sehen Sie weiter. Jeder Bereich hat auch eigene Schreibtische, Apple nennt sie „Spaces“. Sie wechseln dazwischen, indem Sie mit drei Fingern auf dem Trackpad wischen oder Control und eine Pfeiltaste drücken. Die anderen Bereiche bleiben, wie sie sind.</span></p>
       </div>
       <div>
-        <h3><span lang="en">Your own layout</span><span lang="de">Ihre eigene Aufteilung</span></h3>
-        <p class="text"><span lang="en">One to three columns, each with one to three stacked areas. Up to 12 areas in total on several monitors. How many fit depends on the resolution. The built-in display of a MacBook can be split too.</span><span lang="de">Ein bis drei Spalten mit je ein bis drei Bereichen übereinander. Auf mehreren Monitoren bis zu 12 Bereiche insgesamt. Wie viele passen, hängt von der Auflösung ab. Auch der eingebaute Bildschirm eines MacBook lässt sich teilen.</span></p>
+        <h3><span lang="en">As many areas as you need</span><span lang="de">So viele Bereiche, wie Sie brauchen</span></h3>
+        <p class="text"><span lang="en">Up to three side by side and up to three one above the other. A large monitor has room for more than a small one. If you have several monitors, split one of them or all, up to 12 areas in total. The screen of a MacBook can be split too.</span><span lang="de">Bis zu drei nebeneinander und bis zu drei übereinander. Auf einen großen Monitor passen mehr als auf einen kleinen. Haben Sie mehrere Monitore, teilen Sie einen davon oder alle, zusammen bis zu 12 Bereiche. Auch der Bildschirm eines MacBook lässt sich teilen.</span></p>
       </div>
       <div>
-        <h3><span lang="en">Five saved layouts</span><span lang="de">Fünf gespeicherte Aufteilungen</span></h3>
-        <p class="text"><span lang="en">For each set of connected monitors. One click in the menu starts a saved layout.</span><span lang="de">Für jede Zusammenstellung angeschlossener Monitore. Im Menü startet ein Klick eine davon.</span></p>
+        <h3><span lang="en">Save your layouts</span><span lang="de">Aufteilungen speichern</span></h3>
+        <p class="text"><span lang="en">Click “Save” in the window. DisplayQuad remembers up to five layouts, and one click in the menu brings each of them back.</span><span lang="de">Klicken Sie im Fenster auf „Speichern“. DisplayQuad merkt sich bis zu fünf Aufteilungen, jede holen Sie mit einem Klick im Menü zurück.</span></p>
       </div>
       <div>
-        <h3><span lang="en">Windows find their place</span><span lang="de">Fenster kommen an ihren Platz</span></h3>
-        <p class="text"><span lang="en">When you end the split, windows stay where they were in the split or go back to where they were before. You choose.</span><span lang="de">Beim Beenden bleiben die Fenster dort, wo sie in der Teilung lagen, oder kehren dorthin zurück, wo sie vorher lagen. Das wählen Sie.</span></p>
+        <h3><span lang="en">Your windows go where you want them</span><span lang="de">Fenster finden ihren Platz</span></h3>
+        <p class="text"><span lang="en">When you end the split, your windows stay where they last were, or they go back to where they were before the split. You choose which.</span><span lang="de">Beenden Sie die Teilung, bleiben Ihre Fenster dort, wo sie zuletzt lagen, oder sie gehen dorthin zurück, wo sie vor der Teilung waren. Das entscheiden Sie.</span></p>
       </div>
       <div>
         <h3><span lang="en">The split stays</span><span lang="de">Die Teilung bleibt</span></h3>
-        <p class="text"><span lang="en">Lock the screen or close the lid, and the split on your monitors stays. Unplug one of several split monitors, and the others stay split. After sleep, or once the monitor is back, everything is set up again by itself (tested on a MacBook Pro).</span><span lang="de">Bei gesperrtem Bildschirm oder geschlossenem Deckel bleibt die Teilung auf Ihren Monitoren. Ziehen Sie einen von mehreren geteilten Monitoren ab, bleiben die übrigen geteilt. Nach dem Ruhezustand, oder sobald der Monitor wieder da ist, baut sich alles von selbst neu auf (getestet auf einem MacBook Pro).</span></p>
+        <p class="text"><span lang="en">It stays when you lock the screen. After your Mac has been asleep, the split comes back by itself (tested on a MacBook Pro and a Mac mini). If you unplug one of several split monitors, the others stay split.</span><span lang="de">Sie bleibt, wenn Sie den Bildschirm sperren. War Ihr Mac im Ruhezustand, baut sie sich nach dem Aufwecken von selbst wieder auf (getestet auf einem MacBook Pro und einem Mac mini). Ziehen Sie einen von mehreren geteilten Monitoren ab, bleiben die anderen geteilt.</span></p>
       </div>
       <div>
         <h3><span lang="en">A quick way out</span><span lang="de">Notaus</span></h3>
-        <p class="text"><span lang="en"><span class="taste">⌃⌥⌘Esc</span> or “End Split” in the menu ends the split. If the DisplayQuad menu is open, click outside it before pressing these keys.</span><span lang="de"><span class="taste">⌃⌥⌘Esc</span> oder „Teilung beenden“ im Menü beendet die Teilung. Ist das Menü von DisplayQuad offen, klicken Sie vor dem Tastenkürzel erst daneben.</span></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="requirements">
-  <div class="breit">
-    <div class="paar">
-      <h2><span lang="en">What your Mac needs</span><span lang="de">Was Ihr Mac braucht</span></h2>
-      <dl class="liste">
-        <div>
-          <dt><span lang="en">Apple silicon and macOS 27 or later</span><span lang="de">Apple-Chip und macOS 27 oder neuer</span></dt>
-        </div>
-        <div>
-          <dt><span lang="en">“Displays have separate Spaces” is on</span><span lang="de">„Monitore verwenden verschiedene Spaces“ ist an</span></dt>
-          <dd><span lang="en">In System Settings › Desktop &amp; Dock. After changing it, log out and back in.</span><span lang="de">In den Systemeinstellungen › Schreibtisch &amp; Dock. Nach dem Umschalten ab- und wieder anmelden.</span></dd>
-        </div>
-        <div>
-          <dt><span lang="en">Display mirroring is off</span><span lang="de">Die Bildschirm-Spiegelung ist aus</span></dt>
-        </div>
-      </dl>
-    </div>
-    <div class="paar abstand">
-      <h2><span lang="en">One permission, one&nbsp;shortcut</span><span lang="de">Eine Erlaubnis, ein&nbsp;Kurzbefehl</span></h2>
-      <div>
-        <dl class="liste">
-          <div>
-            <dt><span lang="en">Screen Recording</span><span lang="de">Bildschirmaufnahme</span></dt>
-            <dd><span lang="en">DisplayQuad draws the picture of the areas onto your monitor. It does not save any pictures and does not use audio. It also reads app names and the titles, positions and sizes of your windows, to put each one back in its place.</span><span lang="de">DisplayQuad zeichnet das Bild der Bereiche auf Ihren Monitor. Die App speichert keine Bilder und nutzt keinen Ton. Sie liest dazu Programmnamen sowie Titel, Lage und Größe Ihrer Fenster, um jedes an seinen Platz zu stellen.</span></dd>
-          </div>
-          <div>
-            <dt><span lang="en">Shortcut “DisplayQuad”</span><span lang="de">Kurzbefehl „DisplayQuad“</span></dt>
-            <dd><span lang="en">Places your windows in their areas, so DisplayQuad does not need the Accessibility permission. You add it once, and you can look at every step in Apple’s Shortcuts app. DisplayQuad hands it the window positions and sizes in a temporary file, with a title only if needed, and deletes the file right away.</span><span lang="de">Stellt Ihre Fenster in ihre Bereiche. Deshalb braucht DisplayQuad die Erlaubnis Bedienungshilfen nicht. Sie fügen ihn einmal hinzu und können jeden Schritt in Apples App Kurzbefehle ansehen. DisplayQuad gibt ihm Lage und Größe der Fenster in einer vorübergehenden Datei mit, wenn nötig auch einen Titel, und löscht sie gleich danach.</span></dd>
-          </div>
-        </dl>
-        <p class="nachsatz"><span lang="en">DisplayQuad contains no network code. It transmits nothing.</span><span lang="de">DisplayQuad enthält keinen Netzwerkcode. Die App überträgt nichts.</span></p>
+        <p class="text"><span lang="en">Hold down Control (⌃), Option (⌥) and Command (⌘), the three keys to the left of the space bar, and press Esc. This ends the split. If the DisplayQuad menu is open, click somewhere else first.</span><span lang="de">Halten Sie Control (⌃), Option (⌥) und Command (⌘) gedrückt, die drei Tasten links neben der Leertaste, und drücken Sie Esc. Das beendet die Teilung. Ist gerade das Menü von DisplayQuad offen, klicken Sie zuerst daneben.</span></p>
       </div>
     </div>
   </div>
@@ -273,76 +258,173 @@ footer nav{display:flex;gap:24px}
       <div>
         <h2><span lang="en">Install</span><span lang="de">Installieren</span></h2>
         <a class="knopf" href="https://github.com/displayquad/displayquad/releases/latest/download/DisplayQuad.dmg"><span lang="en">Download DisplayQuad</span><span lang="de">DisplayQuad herunterladen</span></a>
-        <p class="hinweis"><span lang="en">Free · Apple silicon · macOS 27 or later</span><span lang="de">Kostenlos · Apple-Chip · ab macOS 27</span></p>
+        <p class="hinweis"><span lang="en">Free · for Macs with an Apple chip · macOS 27 or later · <a href="#requirements">Will it run on my Mac?</a></span><span lang="de">Kostenlos · für Macs mit Apple-Chip · ab macOS 27 · <a href="#requirements">Läuft das auf meinem Mac?</a></span></p>
       </div>
       <ol>
         <li>
-          <h3><span lang="en">Open DisplayQuad.dmg</span><span lang="de">DisplayQuad.dmg öffnen</span></h3>
-          <p><span lang="en">Drag DisplayQuad onto the Applications folder.</span><span lang="de">Ziehen Sie DisplayQuad auf den Ordner „Applications“ (Programme).</span></p>
+          <h3><span lang="en">Download and open</span><span lang="de">Herunterladen und öffnen</span></h3>
+          <p><span lang="en">Click “Download DisplayQuad”. If Safari asks whether you want to allow downloads, click “Allow”. Then open the “Downloads” folder in the Finder (the blue face at the bottom of your screen) and double-click “DisplayQuad.dmg”.</span><span lang="de">Klicken Sie auf „DisplayQuad herunterladen“. Fragt Safari, ob Sie Downloads erlauben möchten, klicken Sie auf „Erlauben“. Öffnen Sie dann im Finder (das blaue Gesicht unten am Bildschirm) den Ordner „Downloads“ und klicken Sie doppelt auf „DisplayQuad.dmg“.</span></p>
         </li>
         <li>
-          <h3><span lang="en">Open the app and choose “Open Anyway”</span><span lang="de">App öffnen und „Dennoch öffnen“ wählen</span></h3>
-          <p><span lang="en">Open DisplayQuad from the Applications folder. It is not notarized by Apple, so macOS blocks the first start. Click “Done”, not “Move to Trash”. Then go to System Settings › Privacy &amp; Security, scroll down and click “Open Anyway”. macOS asks once more: click “Open Anyway” again.</span><span lang="de">Öffnen Sie DisplayQuad im Ordner „Programme“. Die App ist nicht von Apple geprüft (notarisiert), deshalb blockiert macOS den ersten Start. Klicken Sie auf „Fertig“, nicht auf „In den Papierkorb legen“. Öffnen Sie dann Systemeinstellungen › Datenschutz &amp; Sicherheit, scrollen Sie nach unten und klicken Sie auf „Dennoch öffnen“. macOS fragt noch einmal nach: wieder „Dennoch öffnen“.</span></p>
+          <h3><span lang="en">Drag it to “Applications”</span><span lang="de">In den Ordner „Programme“ ziehen</span></h3>
+          <p><span lang="en">A small window opens. In it, drag DisplayQuad onto the “Applications” folder with the mouse. That is where the apps on your Mac are kept.</span><span lang="de">Es öffnet sich ein kleines Fenster. Ziehen Sie darin DisplayQuad mit der Maus auf den Ordner „Applications“. So heißt hier der Ordner „Programme“, in dem die Apps Ihres Mac liegen.</span></p>
+        </li>
+        <li>
+          <h3><span lang="en">Open it for the first time</span><span lang="de">Zum ersten Mal öffnen</span></h3>
+          <p><span lang="en">In the Finder, open the “Applications” folder and double-click DisplayQuad. Your Mac stops the app and says that Apple could not check it. This message appears because we have not submitted the app to Apple for checking. The complete program code is public on GitHub, so anyone can read what the app does. Click “Done”, not “Move to Trash”.</span><span lang="de">Öffnen Sie im Finder den Ordner „Programme“ und klicken Sie doppelt auf DisplayQuad. Ihr Mac hält die App an und meldet, dass Apple sie nicht überprüfen konnte. Die Meldung kommt, weil wir die App nicht bei Apple zur Prüfung eingereicht haben. Der vollständige Programmtext ist auf GitHub öffentlich, jeder kann nachlesen, was die App tut. Klicken Sie auf „Fertig“, nicht auf „In den Papierkorb legen“.</span></p>
+        </li>
+        <li>
+          <h3><span lang="en">Choose “Open Anyway”</span><span lang="de">„Dennoch öffnen“ wählen</span></h3>
+          <p><span lang="en">Click the Apple logo in the top left corner, then “System Settings”, then “Privacy &amp; Security” on the left. Scroll all the way down. Click “Open Anyway” next to DisplayQuad, and once more in the window that follows. If your Mac asks for a password, it is the one you use to log in to your Mac. If you don’t see the button, open DisplayQuad once more as in step 3 and look again.</span><span lang="de">Klicken Sie oben links auf den Apfel, dann auf „Systemeinstellungen“ und dort links auf „Datenschutz &amp; Sicherheit“. Scrollen Sie ganz nach unten. Klicken Sie bei DisplayQuad auf „Dennoch öffnen“ und im nächsten Fenster noch einmal. Fragt Ihr Mac nach einem Passwort, ist es das, mit dem Sie sich an Ihrem Mac anmelden. Fehlt der Knopf, öffnen Sie DisplayQuad noch einmal wie in Schritt 3 und sehen Sie wieder nach.</span></p>
         </li>
         <li>
           <h3><span lang="en">Allow Screen Recording</span><span lang="de">Bildschirmaufnahme erlauben</span></h3>
-          <p><span lang="en">The DisplayQuad window opens by itself the first time. At the bottom, click “Allow” and turn on DisplayQuad in the list that opens. If macOS offers “Quit &amp; Reopen”, choose it. Otherwise click “Quit App” and open DisplayQuad again. If macOS then asks whether DisplayQuad may “bypass the system private window picker”, click “Allow”.</span><span lang="de">Beim ersten Start öffnet sich das Fenster von DisplayQuad von selbst. Klicken Sie unten auf „Erlauben“ und schalten Sie DisplayQuad in der Liste ein, die sich öffnet. Bietet macOS „Beenden &amp; erneut öffnen“ an, wählen Sie das. Sonst klicken Sie auf „App beenden“ und öffnen DisplayQuad neu. Fragt macOS danach, ob DisplayQuad „die Systemauswahl für private Fenster umgehen“ darf, klicken Sie auf „Erlauben“.</span></p>
+          <p><span lang="en">The DisplayQuad window opens by itself. At the very bottom, click “Allow”. If your Mac shows a message with the button “Open System Settings”, click it. A list opens: turn on DisplayQuad in it. Your Mac may ask for your password again. If your Mac offers “Quit &amp; Reopen”, click it. If not, click “Quit App” in the DisplayQuad window and open the app again from the “Applications” folder. Your Mac may then ask whether DisplayQuad may “bypass the system private window picker”. This is about the same permission; click “Allow”.</span><span lang="de">Das Fenster von DisplayQuad öffnet sich von selbst. Klicken Sie ganz unten auf „Erlauben“. Zeigt Ihr Mac eine Meldung mit dem Knopf „Systemeinstellungen öffnen“, klicken Sie darauf. Es öffnet sich eine Liste: Schalten Sie darin DisplayQuad ein. Auch hier kann Ihr Mac nach Ihrem Passwort fragen. Bietet Ihr Mac „Beenden &amp; erneut öffnen“ an, klicken Sie darauf. Sonst klicken Sie im Fenster von DisplayQuad auf „App beenden“ und öffnen die App noch einmal aus dem Ordner „Programme“. Danach fragt Ihr Mac vielleicht, ob DisplayQuad „die Systemauswahl für private Fenster umgehen“ darf. Es geht um dieselbe Erlaubnis; klicken Sie auf „Erlauben“.</span></p>
         </li>
         <li>
           <h3><span lang="en">Add the shortcut</span><span lang="de">Kurzbefehl hinzufügen</span></h3>
-          <p><span lang="en">If “✓&nbsp;Shortcut” is not there yet, click “Add Shortcut” at the bottom of the window. Apple’s Shortcuts app opens: click “Add Shortcut” there too. The bottom of the window must now show “✓&nbsp;Recording” and “✓&nbsp;Shortcut”.</span><span lang="de">Steht unten im Fenster noch kein „✓&nbsp;Kurzbefehl“, klicken Sie dort auf „Kurzbefehl hinzufügen“. Es öffnet sich Apples App Kurzbefehle: Klicken Sie auch dort auf „Kurzbefehl hinzufügen“. Unten im Fenster muss jetzt „✓&nbsp;Aufnahme“ und „✓&nbsp;Kurzbefehl“ stehen.</span></p>
+          <p><span lang="en">At the very bottom of the DisplayQuad window, click “Add Shortcut”. Apple’s Shortcuts app opens: click “Add Shortcut” there too. If the button is missing in DisplayQuad and it says “✓&nbsp;Shortcut”, this is already done.</span><span lang="de">Klicken Sie ganz unten im Fenster von DisplayQuad auf „Kurzbefehl hinzufügen“. Es öffnet sich Apples App „Kurzbefehle“: Klicken Sie auch dort auf „Kurzbefehl hinzufügen“. Fehlt der Knopf in DisplayQuad und steht dort „✓&nbsp;Kurzbefehl“, ist das schon erledigt.</span></p>
+        </li>
+        <li>
+          <h3><span lang="en">Try it out</span><span lang="de">Ausprobieren</span></h3>
+          <p><span lang="en">Go back to the DisplayQuad window. At the bottom it now says “✓&nbsp;Recording” and “✓&nbsp;Shortcut”. Click your monitor, then “2” under “Columns side by side”, then the blue button “Split into 2&nbsp;areas”. What happens next is described under <a href="#how">How it works</a>.</span><span lang="de">Gehen Sie zurück ins Fenster von DisplayQuad. Unten steht jetzt „✓&nbsp;Aufnahme“ und „✓&nbsp;Kurzbefehl“. Klicken Sie Ihren Monitor an, dann bei „Spalten nebeneinander“ auf die 2 und dann auf den blauen Knopf „2&nbsp;Bereiche teilen“. Wie es weitergeht, steht unter <a href="#how">So funktioniert es</a>.</span></p>
         </li>
       </ol>
     </div>
-    <div class="paar abstand">
-      <h2><span lang="en">Good to know</span><span lang="de">Gut zu wissen</span></h2>
+  </div>
+</section>
+
+<section id="more">
+  <div class="breit">
+    <details id="requirements">
+      <summary><h2><span lang="en">Will it run on my&nbsp;Mac?</span><span lang="de">Läuft das auf meinem&nbsp;Mac?</span></h2></summary>
+      <div class="inhalt">
       <dl class="liste">
         <div>
-          <dt><span lang="en">What has been tested</span><span lang="de">Was getestet ist</span></dt>
-          <dd><span lang="en">MacBook Pro (M5 Max) with two Studio Displays and Mac mini (M2) with an ultrawide monitor without Retina, both with macOS 27.3. An earlier build also ran on a MacBook Air (M2) with one Studio Display.</span><span lang="de">MacBook Pro (M5 Max) mit zwei Studio Displays und Mac mini (M2) mit einem Breitbild-Monitor ohne Retina, beide mit macOS 27.3. Eine frühere Fassung lief auch auf einem MacBook Air (M2) mit einem Studio Display.</span>
-            <span lang="en">Not tested: Sidecar, AirPlay, DisplayLink and portrait orientation.</span><span lang="de">Nicht getestet: Sidecar, AirPlay, DisplayLink und Hochformat.</span></dd>
+          <dt><span lang="en">How to check</span><span lang="de">So sehen Sie nach</span></dt>
+          <dd><span lang="en">Click the Apple logo in the top left corner of your screen, then “About This Mac”. Next to “Chip” it must say “Apple”, for example “Apple M2”. Next to “macOS” the number must be 27 or higher.</span><span lang="de">Klicken Sie oben links am Bildschirm auf den Apfel und dann auf „Über diesen Mac“. Neben „Chip“ muss „Apple“ stehen, zum Beispiel „Apple M2“. Neben „macOS“ muss die Zahl 27 oder höher sein.</span></dd>
         </div>
         <div>
-          <dt><span lang="en">Copy-protected videos</span><span lang="de">Kopiergeschützte Videos</span></dt>
-          <dd><span lang="en">In our test on the MacBook Pro, a Netflix film played full screen in one area. Other streaming services are not tested.</span><span lang="de">In unserem Test auf dem MacBook Pro lief ein Netflix-Film als Vollbild in einem Bereich. Andere Streaming-Dienste sind nicht getestet.</span></dd>
+          <dt><span lang="en">If it says something else</span><span lang="de">Wenn dort etwas anderes steht</span></dt>
+          <dd><span lang="en">If the macOS number is lower than 27, an update may help: System Settings › General › Software Update. If it says “Processor” and “Intel”, DisplayQuad does not run on this Mac.</span><span lang="de">Ist die Zahl bei macOS kleiner als 27, hilft vielleicht eine Aktualisierung: Systemeinstellungen › Allgemein › Softwareupdate. Steht dort „Prozessor“ und „Intel“, läuft DisplayQuad auf diesem Mac nicht.</span></dd>
         </div>
         <div>
-          <dt><span lang="en">Monitors without Retina</span><span lang="de">Monitore ohne Retina</span></dt>
-          <dd><span lang="en">Of the five size levels, only “As today” is available.</span><span lang="de">Von den fünf Größenstufen geht nur „Wie heute“.</span></dd>
-        </div>
-        <div>
-          <dt><span lang="en">Setting up and removing takes time</span><span lang="de">Auf- und Abbau brauchen Zeit</span></dt>
-          <dd><span lang="en">With four to six areas, about 10 seconds each in our measurements. A window shows the progress and turns green when everything is done.</span><span lang="de">Mit vier bis sechs Bereichen in unseren Messungen jeweils etwa 10 Sekunden. Ein Fenster zeigt den Fortschritt und wird grün, wenn alles fertig ist.</span></dd>
-        </div>
-        <div>
-          <dt><span lang="en">MacBook with external monitors</span><span lang="de">MacBook mit externen Monitoren</span></dt>
-          <dd><span lang="en">Split the built-in display only if you need to. If it is split too, everything is set up again each time you open the lid (about 25 seconds). If not, the split adjusts in about 2 seconds.</span><span lang="de">Teilen Sie den eingebauten Bildschirm nur, wenn es sein muss. Ist er mitgeteilt, baut sich nach jedem Aufklappen alles neu auf (etwa 25 Sekunden). Sonst passt sich die Teilung in etwa 2 Sekunden an.</span></dd>
-        </div>
-        <div>
-          <dt><span lang="en">Full-screen windows</span><span lang="de">Vollbild-Fenster</span></dt>
-          <dd><span lang="en">When you end the split, they stay full screen on their monitor, next to its desktop: swipe to get there. After a break (lid, sleep, cable), you may have to swipe once to see one again.</span><span lang="de">Beenden Sie die Teilung, bleiben sie im Vollbild und liegen auf ihrem Monitor neben dem Schreibtisch: Sie erreichen sie durch Wischen. Nach einer Unterbrechung (Deckel, Ruhezustand, Kabel) müssen Sie eventuell einmal wischen, um eines wieder zu sehen.</span></dd>
-        </div>
-        <div>
-          <dt><span lang="en">Undocumented Apple interface</span><span lang="de">Nicht dokumentierte Apple-Schnittstelle</span></dt>
-          <dd><span lang="en">DisplayQuad relies on one to create the areas. A macOS update can change it.</span><span lang="de">DisplayQuad legt damit die Bereiche an. Ein macOS-Update kann sie ändern.</span></dd>
-        </div>
-        <div>
-          <dt><span lang="en">If macOS says the app “is damaged”</span><span lang="de">Wenn macOS meldet, die App „ist beschädigt“</span></dt>
-          <dd><span lang="en">Delete the file and download it again.</span><span lang="de">Löschen Sie die Datei und laden Sie sie noch einmal herunter.</span></dd>
-        </div>
-        <div>
-          <dt><span lang="en">If the picture freezes</span><span lang="de">Wenn ein Bild stehen bleibt</span></dt>
-          <dd><span lang="en">Don’t plug or unplug anything. Choose “End Split” if you can, then log out and back in.</span><span lang="de">Stecken Sie nichts an oder ab. Wählen Sie möglichst „Teilung beenden“ und melden Sie sich dann ab und wieder an.</span></dd>
+          <dt><span lang="en">Which monitor?</span><span lang="de">Welcher Monitor?</span></dt>
+          <dd><span lang="en">We have tested the Studio Display, one ultrawide monitor and the screen of a MacBook Pro. We have not tried other monitors yet. You can end the split at any time.</span><span lang="de">Getestet haben wir das Studio Display, einen Breitbild-Monitor und den Bildschirm eines MacBook Pro. Andere Monitore haben wir noch nicht ausprobiert. Beenden können Sie die Teilung jederzeit.</span></dd>
         </div>
       </dl>
-    </div>
+      </div>
+    </details>
+    <details id="permissions">
+      <summary><h2><span lang="en">What the app may do, and&nbsp;why</span><span lang="de">Was die App darf und&nbsp;warum</span></h2></summary>
+      <div class="inhalt">
+      <div>
+        <dl class="liste">
+          <div>
+            <dt><span lang="en">Screen Recording</span><span lang="de">Bildschirmaufnahme</span></dt>
+            <dd><span lang="en">It sounds like filming, but it is not. DisplayQuad needs this permission to draw the picture of the areas onto your monitor. It saves no pictures and records no sound. It also reads the names of your apps and the titles, positions and sizes of your windows, to put each window in its place.</span><span lang="de">Das klingt nach Filmen, ist es aber nicht. DisplayQuad braucht diese Erlaubnis, um das Bild der Bereiche auf Ihren Monitor zu zeichnen. Die App speichert keine Bilder und nimmt keinen Ton auf. Sie liest außerdem die Namen Ihrer Programme sowie Titel, Lage und Größe der Fenster, um jedes an seinen Platz zu stellen.</span></dd>
+          </div>
+          <div>
+            <dt><span lang="en">Shortcut “DisplayQuad”</span><span lang="de">Kurzbefehl „DisplayQuad“</span></dt>
+            <dd><span lang="en">A shortcut is a small helper in Apple’s Shortcuts app, which is already on your Mac. This one moves your windows into the areas. You add it once and can look at every step it takes.</span><span lang="de">Ein Kurzbefehl ist ein kleiner Helfer in Apples App „Kurzbefehle“, die auf Ihrem Mac schon vorhanden ist. Dieser stellt Ihre Fenster in die Bereiche. Sie fügen ihn einmal hinzu und können jeden seiner Schritte ansehen.</span></dd>
+          </div>
+        </dl>
+        <p class="nachsatz"><span lang="en">DisplayQuad sends nothing over the internet. Everything stays on your Mac.</span><span lang="de">DisplayQuad schickt nichts ins Internet. Alles bleibt auf Ihrem Mac.</span></p>
+      </div>
+      </div>
+    </details>
+    <details id="notes">
+      <summary><h2><span lang="en">Good to know</span><span lang="de">Gut zu wissen</span></h2></summary>
+      <div class="inhalt">
+      <dl class="liste">
+        <div>
+          <dt><span lang="en">Splitting takes a few seconds</span><span lang="de">Das Teilen dauert einige Sekunden</span></dt>
+          <dd><span lang="en">With four to six areas, it took about 10 seconds in our measurements, and ending the split took just as long. A window shows the progress. Please wait until it closes.</span><span lang="de">Mit vier bis sechs Bereichen waren es in unseren Messungen etwa 10 Sekunden, beim Beenden genauso. Ein Fenster zeigt, wie weit es ist. Warten Sie bitte, bis es sich schließt.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">Larger or smaller text</span><span lang="de">Schrift größer oder kleiner</span></dt>
+          <dd><span lang="en">You can choose how large text and windows appear in the areas, in five steps. This works on especially sharp displays, which Apple calls “Retina”, such as a Studio Display. You can split other monitors just the same, but text and windows there stay the size they are without the split.</span><span lang="de">Sie können wählen, wie groß Schrift und Fenster in den Bereichen erscheinen, in fünf Stufen. Das geht auf besonders scharfen Bildschirmen, die Apple „Retina“ nennt, zum Beispiel einem Studio Display. Andere Monitore teilen Sie genauso, Schrift und Fenster bleiben dort aber so groß wie ohne Teilung.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">Films</span><span lang="de">Filme</span></dt>
+          <dd><span lang="en">In our test, a Netflix film played full screen in one area. We have not tried other streaming services.</span><span lang="de">In unserem Test lief ein Netflix-Film im Vollbild in einem Bereich. Andere Streaming-Dienste haben wir nicht ausprobiert.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">Where is my full-screen window?</span><span lang="de">Wo ist mein Fenster im Vollbild?</span></dt>
+          <dd><span lang="en">After you end the split, it is still full screen, right next to your desktop. The same can happen after your Mac has been asleep. Swipe on the trackpad with three fingers, or press Control and the right arrow key.</span><span lang="de">Nach dem Beenden der Teilung ist es weiter im Vollbild und liegt neben Ihrem Schreibtisch. Auch nach dem Ruhezustand kann das so sein. Wischen Sie mit drei Fingern auf dem Trackpad oder drücken Sie Control und die Pfeiltaste nach rechts.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">MacBook with a monitor</span><span lang="de">MacBook mit Monitor</span></dt>
+          <dd><span lang="en">It is best to split only the monitor, not the screen of the MacBook. Otherwise everything has to be set up again each time you open the lid, which takes about 25 seconds.</span><span lang="de">Teilen Sie am besten den Monitor und nicht den Bildschirm des MacBook. Sonst baut sich nach jedem Aufklappen alles neu auf, das dauert etwa 25 Sekunden.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">After a macOS update</span><span lang="de">Nach einem Update von macOS</span></dt>
+          <dd><span lang="en">DisplayQuad uses Apple technology that is not officially documented. After a macOS update, the app may have to be adapted first.</span><span lang="de">DisplayQuad nutzt eine Technik von Apple, die nicht offiziell beschrieben ist. Nach einem Update von macOS kann es sein, dass die App erst angepasst werden muss.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">What we tested with</span><span lang="de">Womit wir getestet haben</span></dt>
+          <dd><span lang="en">MacBook Pro (M5 Max) with two Studio Displays and Mac mini (M2) with an ultrawide monitor (3440 × 1440), both with macOS 27.3. An earlier version also ran on a MacBook Air (M2) with one Studio Display. Not tested: an iPad as a second display, wireless displays (AirPlay), DisplayLink adapters and monitors in portrait orientation.</span><span lang="de">MacBook Pro (M5 Max) mit zwei Studio Displays und Mac mini (M2) mit einem Breitbild-Monitor (3440 × 1440), beide mit macOS 27.3. Eine frühere Fassung lief auch auf einem MacBook Air (M2) mit einem Studio Display. Nicht getestet: ein iPad als zweiter Bildschirm, kabellose Bildschirme (AirPlay), Adapter mit DisplayLink und hochkant gestellte Monitore.</span></dd>
+        </div>
+      </dl>
+      </div>
+    </details>
+    <details id="help">
+      <summary><h2><span lang="en">If something goes&nbsp;wrong</span><span lang="de">Wenn etwas nicht&nbsp;klappt</span></h2></summary>
+      <div class="inhalt">
+      <dl class="liste">
+        <div>
+          <dt><span lang="en">I can’t find DisplayQuad</span><span lang="de">Ich finde DisplayQuad nicht</span></dt>
+          <dd><span lang="en">There is no symbol in the Dock at the bottom. Double-click DisplayQuad in the “Applications” folder. The symbol with four tiles is then at the top right of your screen, and another double-click opens the window. You need to do this again after restarting your Mac. If you want it to happen by itself, click “Launch at Login” in the window.</span><span lang="de">Unten im Dock gibt es kein Symbol. Klicken Sie im Ordner „Programme“ doppelt auf DisplayQuad. Dann ist das Symbol mit den vier Kacheln oben rechts am Bildschirm, und ein weiterer Doppelklick öffnet das Fenster. Nach einem Neustart Ihres Mac ist das wieder nötig. Soll es von selbst gehen, klicken Sie im Fenster auf „Beim Anmelden starten“.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">It still says “✗&nbsp;Recording”</span><span lang="de">Es steht weiter „✗&nbsp;Aufnahme“ da</span></dt>
+          <dd><span lang="en">Open System Settings › Privacy &amp; Security › Screen &amp; System Audio Recording. Click DisplayQuad in the list and then the minus sign below it. Then click “Allow” in the DisplayQuad window again and continue as in step 5 of the installation.</span><span lang="de">Öffnen Sie Systemeinstellungen › Datenschutz &amp; Sicherheit › Aufnahme von Bildschirm &amp; Systemaudio. Klicken Sie in der Liste auf DisplayQuad und darunter auf das Minuszeichen. Klicken Sie danach im Fenster von DisplayQuad noch einmal auf „Erlauben“ und machen Sie weiter wie in Schritt 5 beim Installieren.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">DisplayQuad says a setting is wrong</span><span lang="de">DisplayQuad nennt eine falsche Einstellung</span></dt>
+          <dd><span lang="en">“Displays have separate Spaces” must be on: System Settings › Desktop &amp; Dock. After changing it, log out and back in. Display mirroring must be off, so no two displays show the same picture: System Settings › Displays.</span><span lang="de">„Monitore verwenden verschiedene Spaces“ muss eingeschaltet sein: Systemeinstellungen › Schreibtisch &amp; Dock. Melden Sie sich nach dem Umschalten einmal ab und wieder an. Die Bildschirm-Spiegelung muss aus sein, also keine zwei Bildschirme dasselbe Bild zeigen: Systemeinstellungen › Displays.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">My Mac asks something I can’t click</span><span lang="de">Eine Frage lässt sich nicht anklicken</span></dt>
+          <dd><span lang="en">Hold down Control (⌃), Option (⌥) and Command (⌘) and press Esc. Your monitor goes back to one screen. Answer the question, then split again.</span><span lang="de">Halten Sie Control (⌃), Option (⌥) und Command (⌘) gedrückt und drücken Sie Esc. Ihr Monitor ist dann wieder ungeteilt. Beantworten Sie die Frage und teilen Sie neu.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">The picture stays frozen for more than a minute</span><span lang="de">Das Bild steht länger als eine Minute still</span></dt>
+          <dd><span lang="en">Please don’t plug in or unplug anything. End the split, in the menu or by holding down Control (⌃), Option (⌥) and Command (⌘) and pressing Esc. Then click the Apple logo in the top left corner, log out and log back in.</span><span lang="de">Bitte nichts an- oder abstecken. Beenden Sie die Teilung, im Menü oder mit Control (⌃), Option (⌥), Command (⌘) und Esc. Klicken Sie dann oben links auf den Apfel, melden Sie sich ab und wieder an.</span></dd>
+        </div>
+        <div>
+          <dt><span lang="en">“DisplayQuad is damaged”</span><span lang="de">„DisplayQuad ist beschädigt“</span></dt>
+          <dd><span lang="en">Move DisplayQuad and “DisplayQuad.dmg” to the Trash, then download the app from this page again.</span><span lang="de">Legen Sie DisplayQuad und „DisplayQuad.dmg“ in den Papierkorb und laden Sie die App auf dieser Seite noch einmal herunter.</span></dd>
+        </div>
+      </dl>
+      </div>
+    </details>
+    <details id="remove">
+      <summary><h2><span lang="en">Remove DisplayQuad</span><span lang="de">DisplayQuad entfernen</span></h2></summary>
+      <div class="inhalt">
+      <ol>
+        <li>
+          <h3><span lang="en">Quit the app</span><span lang="de">App beenden</span></h3>
+          <p><span lang="en">End the split. If there is a green check mark next to “Launch at Login” in the DisplayQuad window, click it. Then click “Quit App”.</span><span lang="de">Beenden Sie die Teilung. Steht im Fenster von DisplayQuad vor „Beim Anmelden starten“ ein grüner Haken, klicken Sie darauf. Klicken Sie dann auf „App beenden“.</span></p>
+        </li>
+        <li>
+          <h3><span lang="en">Move it to the Trash</span><span lang="de">In den Papierkorb legen</span></h3>
+          <p><span lang="en">Drag DisplayQuad from the “Applications” folder to the Trash.</span><span lang="de">Ziehen Sie DisplayQuad aus dem Ordner „Programme“ in den Papierkorb.</span></p>
+        </li>
+        <li>
+          <h3><span lang="en">Delete the shortcut</span><span lang="de">Kurzbefehl löschen</span></h3>
+          <p><span lang="en">Open Apple’s Shortcuts app and delete “DisplayQuad” there. If your shortcuts sync via iCloud, it disappears from your other devices too.</span><span lang="de">Öffnen Sie Apples App „Kurzbefehle“ und löschen Sie dort „DisplayQuad“. Gleichen Sie Kurzbefehle über iCloud ab, verschwindet er auch auf Ihren anderen Geräten.</span></p>
+        </li>
+      </ol>
+      </div>
+    </details>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="breit">
-    <span><span lang="en">Free and open source, MIT license. DisplayQuad is not affiliated with Apple.</span><span lang="de">Kostenlos und quelloffen, MIT-Lizenz. DisplayQuad steht in keiner Verbindung zu Apple.</span></span>
+    <span><span lang="en">Free, and the program code is public (MIT license). DisplayQuad is not affiliated with Apple.</span><span lang="de">Kostenlos, der Programmtext ist öffentlich (MIT-Lizenz). DisplayQuad steht in keiner Verbindung zu Apple.</span></span>
     <nav aria-label="GitHub">
       <a href="https://github.com/displayquad/displayquad">GitHub</a>
       <a href="https://github.com/displayquad/displayquad/issues"><span lang="en">Report a problem</span><span lang="de">Problem melden</span></a>
@@ -357,7 +439,7 @@ footer nav{display:flex;gap:24px}
         d:document.querySelector("meta[name=description]").content,
         f:document.getElementById("film").getAttribute("aria-label")},
     de:{t:"DisplayQuad – Ein Monitor, mehrere Bildschirme am Mac",
-        d:"DisplayQuad teilt einen Monitor in Bereiche, die macOS wie eigene Bildschirme behandelt, jeder mit eigenen Spaces. Kostenlos und quelloffen, für Macs mit Apple-Chip ab macOS 27.",
+        d:"DisplayQuad macht aus einem Monitor mehrere: links ein Film, rechts Ihre E-Mails. Kostenlos, für Macs mit Apple-Chip ab macOS 27.",
         f:"Nachgestellte Vorführung: ein Monitor mit zwei Bereichen. Ein Wisch wechselt links das Vollbild-Fenster, der rechte Bereich bleibt, wie er ist."}
   };
   var film=document.getElementById("film"), knopf=document.getElementById("filmknopf");
@@ -368,11 +450,10 @@ footer nav{display:flex;gap:24px}
     document.querySelector("meta[name=description]").content=kopf[l].d;
     film.setAttribute("aria-label",kopf[l].f);
     document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.sprache===l))});
-    try{localStorage.setItem("dq-sprache",l)}catch(e){}
   }
   document.querySelectorAll(".sprache button").forEach(function(b){b.addEventListener("click",function(){waehleSprache(b.dataset.sprache)})});
-  var gemerkt=null; try{gemerkt=localStorage.getItem("dq-sprache")}catch(e){}
-  waehleSprache(gemerkt==="de"?"de":"en");
+  // Die Seite beginnt immer auf Englisch; Deutsch gibt es mit einem Klick auf „DE“.
+  waehleSprache("en");
 
   // Schleife: anhalten/abspielen; bei „Bewegung reduzieren“ startet sie nicht von selbst.
   function beschrifte(){
@@ -382,6 +463,15 @@ footer nav{display:flex;gap:24px}
   knopf.addEventListener("click",function(){film.paused?film.play():film.pause()});
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){film.removeAttribute("autoplay");film.pause()}
   beschrifte();
+
+  // Führt ein Verweis in einen zugeklappten Abschnitt, klappt er auf.
+  function klappeAuf(){
+    var ziel=location.hash.length>1&&document.getElementById(location.hash.slice(1));
+    if(ziel&&ziel.tagName==="DETAILS"){ziel.open=true;ziel.scrollIntoView()}
+  }
+  window.addEventListener("hashchange",klappeAuf);
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener("click",function(){if(a.hash===location.hash)setTimeout(klappeAuf,0)})});
+  klappeAuf();
 
   // Aufteilungen zeichnen: je Spalte [Breite, Bereiche übereinander]
   var formen=[[[1,1],[1,1]],[[2,1],[1,2]],[[1,2],[1,2]],[[1,2],[1,1],[1,2]],[[1,2],[1,2],[1,2]],[[1,3],[1,3],[1,3]]];

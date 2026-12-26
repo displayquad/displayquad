@@ -1,141 +1,172 @@
 # DisplayQuad
 
-**DisplayQuad teilt einen Monitor in 2 bis 9 Bereiche, die Ihr Mac wie eigene Bildschirme behandelt.**
+**DisplayQuad macht aus einem Monitor mehrere.** Links läuft ein Film im Vollbild, rechts schreiben Sie Ihre E-Mails.
 
-Es ist eine kleine App in der Menüleiste. Jeder Bereich hat eigene Spaces: Ein Vollbild-Fenster füllt nur seinen
-Bereich, und ein Wisch wechselt nur diesen Bereich. Sie wählen die Aufteilung, das Menü holt sie mit einem Klick zurück.
+Die App teilt einen Monitor in 2 bis 9 Bereiche. Ihr Mac behandelt jeden Bereich wie einen eigenen Bildschirm.
 
-<!-- WEBSITE -->
-[English version](README.md)
+Webseite: [displayquad.com](https://displayquad.com) · [English version](README.md)
 
 <p align="center"><img src="docs/bilder/fenster-de.png" width="712" alt="Das DisplayQuad-Fenster: Monitore, Aufteilung und Größe wählen"></p>
 
 <p align="center"><img src="docs/bilder/echt.jpg" width="712" alt="Bildschirmfoto eines Monitors mit drei Bereichen, jeder mit eigener Menüleiste"><br>
-<sub>Echtes Bildschirmfoto: ein Studio Display mit drei Bereichen. Jeder Bereich hat eine eigene Menüleiste.</sub></p>
-
-## Warum DisplayQuad?
-
-Auf einem großen Monitor belegt ein Vollbild-Fenster den ganzen Bildschirm, und ein Wechsel des Space tauscht alles auf
-einmal aus. Mit DisplayQuad zeigt ein Bereich ein Vollbild-Fenster, während Sie in den Bereichen daneben weiterarbeiten.
+<sub>Echtes Bildschirmfoto: ein Monitor mit drei Bereichen. Jeder hat oben seine eigene Menüleiste, die Zeile mit dem Apfel.</sub></p>
 
 ## Was die App macht
 
-- **Freie Aufteilung:** 1 bis 3 Spalten mit je 1 bis 3 Bereichen übereinander. Die Spaltenbreite ziehen Sie am Griff.
-- **Ein oder mehrere Monitore:** bis zu 9 Bereiche auf einem Monitor, bis zu 12 insgesamt. Wie viele passen, hängt von
-  der Auflösung ab. Auch der eingebaute Bildschirm eines MacBook lässt sich teilen.
-- **Fünf Größenstufen** von *Größer* bis *Am meisten* legen fest, wie viel auf einen Bereich passt. Monitore ohne
-  Retina: nur *Wie heute*.
-- **Fünf gespeicherte Aufteilungen** für jede Zusammenstellung angeschlossener Monitore.
-- **Ihre Fenster beim Beenden:** Sie bleiben dort, wo sie in der Teilung lagen, oder kehren dorthin zurück, wo sie
-  vorher lagen. Das wählen Sie.
-- **Bildschirm gesperrt oder Deckel geschlossen:** Die Teilung auf Ihren Monitoren bleibt. Nach dem Ruhezustand kommt sie
-  von selbst wieder (getestet auf einem MacBook Pro und einem Mac mini).
-- **Einer von mehreren geteilten Monitoren abgezogen:** Die übrigen bleiben geteilt. Stecken Sie ihn wieder an, baut sich
-  alles in etwa einer halben Minute von selbst neu auf. (Bei gesperrtem Bildschirm kommt die Teilung nach dem Entsperren
-  wieder.)
-- **Deutsch und Englisch**, im Fenster umschaltbar. Auf Wunsch **Beim Anmelden starten**.
-- **Kostenlos, quelloffen und ohne Netzwerkcode:** Die App überträgt nichts.
+- **Jeder Bereich für sich:** Ein Fenster im Vollbild füllt nur seinen Bereich, alles daneben sehen Sie weiter. Jeder
+  Bereich hat auch eigene Schreibtische (Apple nennt sie „Spaces“), zwischen denen Sie einzeln wechseln.
+- **So viele Bereiche, wie Sie brauchen:** bis zu drei nebeneinander und bis zu drei übereinander. Auf einen großen
+  Monitor passen mehr als auf einen kleinen.
+- **Mehrere Monitore:** Teilen Sie einen davon oder alle, zusammen bis zu 12 Bereiche. Auch der Bildschirm eines MacBook
+  lässt sich teilen.
+- **Aufteilungen speichern:** Klicken Sie im Fenster auf *Speichern*. DisplayQuad merkt sich bis zu fünf für die Monitore, die
+  gerade angeschlossen sind. Jede holen Sie mit einem Klick im Menü zurück.
+- **Fenster finden ihren Platz:** Beenden Sie die Teilung, bleiben sie dort, wo sie zuletzt lagen, oder gehen dorthin
+  zurück, wo sie vor der Teilung waren. Das entscheiden Sie.
+- **Die Teilung bleibt,** wenn Sie den Bildschirm sperren. War Ihr Mac im Ruhezustand, baut sie sich nach dem Aufwecken
+  von selbst wieder auf (getestet auf einem MacBook Pro und einem Mac mini).
+- **Deutsch und Englisch:** Die Sprache wechseln Sie oben rechts im Fenster. Auf Wunsch startet DisplayQuad mit Ihrem Mac
+  (*Beim Anmelden starten*).
+- **Kostenlos.** Die App schickt nichts ins Internet, alles bleibt auf Ihrem Mac.
 
-## Voraussetzungen
+## Läuft das auf meinem Mac?
 
-- Ein Mac mit **Apple-Chip** und **macOS 27** oder neuer
-- **Monitore verwenden verschiedene Spaces** ist eingeschaltet: Systemeinstellungen → Schreibtisch & Dock. Nach dem
-  Umschalten bitte ab- und wieder anmelden.
-- Die Bildschirm-Spiegelung ist ausgeschaltet
+Klicken Sie oben links am Bildschirm auf den Apfel und dann auf **Über diesen Mac**.
+
+- Neben **Chip** muss „Apple“ stehen, zum Beispiel „Apple M2“. Steht dort „Prozessor“ und „Intel“, läuft DisplayQuad auf
+  diesem Mac nicht.
+- Neben **macOS** muss die Zahl 27 oder höher sein. Ist sie kleiner, hilft vielleicht eine Aktualisierung:
+  Systemeinstellungen → Allgemein → Softwareupdate.
 
 ## Installieren
 
-1. [**DisplayQuad.dmg**](https://github.com/displayquad/displayquad/releases/latest/download/DisplayQuad.dmg)
-   herunterladen ([alle Versionen](https://github.com/displayquad/displayquad/releases/latest)).
-2. Öffnen und **DisplayQuad** in den Ordner **Programme** (*Applications*) ziehen.
-3. DisplayQuad im Programme-Ordner öffnen. Die App ist nicht von Apple notarisiert (geprüft und beglaubigt) und kommt
-   nicht aus dem App Store, deshalb blockiert macOS den ersten Start. Klicken Sie auf **Fertig**, nicht auf
-   *In den Papierkorb legen*. Danach: Systemeinstellungen → **Datenschutz & Sicherheit** → nach unten scrollen → bei
-   DisplayQuad auf **Dennoch öffnen**. macOS fragt noch einmal nach: wieder **Dennoch öffnen**.
+1. **Herunterladen und öffnen.** Klicken Sie auf
+   [**DisplayQuad herunterladen**](https://github.com/displayquad/displayquad/releases/latest/download/DisplayQuad.dmg).
+   Fragt Safari, ob Sie Downloads erlauben möchten, klicken Sie auf **Erlauben**. Öffnen Sie dann im Finder (das blaue
+   Gesicht unten am Bildschirm) den Ordner **Downloads** und klicken Sie doppelt auf **DisplayQuad.dmg**.
+2. **In den Ordner „Programme“ ziehen.** Es öffnet sich ein kleines Fenster. Ziehen Sie darin DisplayQuad mit der Maus auf
+   den Ordner **Applications**. So heißt hier der Ordner „Programme“, in dem die Apps Ihres Mac liegen.
+3. **Zum ersten Mal öffnen.** Öffnen Sie im Finder den Ordner **Programme** und klicken Sie doppelt auf DisplayQuad. Ihr
+   Mac hält die App an und meldet, dass Apple sie nicht überprüfen konnte. Die Meldung kommt, weil wir die App nicht bei
+   Apple zur Prüfung eingereicht haben. Der vollständige Programmtext ist hier öffentlich, jeder kann nachlesen, was die App
+   tut. Klicken Sie auf **Fertig**, nicht auf *In den Papierkorb legen*.
+4. **„Dennoch öffnen“ wählen.** Klicken Sie oben links auf den Apfel, dann auf **Systemeinstellungen** und dort links auf
+   **Datenschutz & Sicherheit**. Scrollen Sie ganz nach unten. Klicken Sie bei DisplayQuad auf **Dennoch öffnen** und im
+   nächsten Fenster noch einmal. Fragt Ihr Mac nach einem Passwort, ist es das, mit dem Sie sich an Ihrem Mac anmelden.
+   Fehlt der Knopf, öffnen Sie DisplayQuad noch einmal wie in Schritt 3 und sehen Sie wieder nach.
+5. **Bildschirmaufnahme erlauben.** Das Fenster von DisplayQuad öffnet sich von selbst. Klicken Sie ganz unten auf
+   **Erlauben**. Zeigt Ihr Mac eine Meldung mit dem Knopf **Systemeinstellungen öffnen**, klicken Sie darauf. Es öffnet sich
+   eine Liste: Schalten Sie darin DisplayQuad ein. Auch hier kann Ihr Mac nach Ihrem Passwort
+   fragen. Bietet Ihr Mac **Beenden & erneut öffnen** an, klicken Sie darauf. Sonst klicken Sie im Fenster von DisplayQuad
+   auf **App beenden** und öffnen die App noch einmal aus dem Ordner „Programme“. Danach fragt Ihr Mac vielleicht, ob
+   DisplayQuad *die Systemauswahl für private Fenster umgehen* darf. Es geht um dieselbe Erlaubnis; klicken Sie auf
+   **Erlauben**.
+6. **Kurzbefehl hinzufügen.** Klicken Sie ganz unten im Fenster von DisplayQuad auf **Kurzbefehl hinzufügen**. Es öffnet
+   sich Apples App „Kurzbefehle“: Klicken Sie auch dort auf **Kurzbefehl hinzufügen**. Fehlt der Knopf in DisplayQuad und
+   steht dort **✓ Kurzbefehl**, ist das schon erledigt.
 
-Meldet macOS, die App *„ist beschädigt“*: Datei löschen und neu laden.
+Gehen Sie zurück ins Fenster von DisplayQuad. Unten steht jetzt **✓ Aufnahme** und **✓ Kurzbefehl**. Damit ist alles
+eingerichtet.
 
-## Die erste Teilung
+**Warum diese zwei Dinge?** Die *Bildschirmaufnahme* klingt nach Filmen, ist es aber nicht: DisplayQuad braucht sie, um das
+Bild der Bereiche auf Ihren Monitor zu zeichnen. Die App speichert keine Bilder und nimmt keinen Ton auf. Ein *Kurzbefehl*
+ist ein kleiner Helfer in Apples App „Kurzbefehle“. Dieser stellt Ihre Fenster in die Bereiche. Jeden seiner Schritte können
+Sie dort ansehen.
 
-Beim ersten Start öffnet sich das Fenster von DisplayQuad von selbst. Ein Symbol im Dock gibt es nicht: Später klicken Sie
-oben in der Menüleiste auf das DisplayQuad-Symbol (vier Kacheln auf einem Fuß) → **Fenster öffnen …**
+## Teilen und wieder beenden
 
-1. **Eine Erlaubnis:** Unten im Fenster auf **Erlauben** klicken und DisplayQuad unter *Aufnahme von Bildschirm &
-   Systemaudio* einschalten. Die App braucht das, um das Bild der Bereiche auf Ihren Monitor zu zeichnen. Bietet macOS
-   **Beenden & erneut öffnen** an, wählen Sie das. Sonst auf **App beenden** klicken und DisplayQuad neu öffnen. Fragt
-   macOS danach, ob DisplayQuad *die Systemauswahl für private Fenster umgehen und direkt auf deinen Bildschirm und Ton
-   zugreifen* darf: **Erlauben**. Die App zeigt das Bild der Bereiche. Den Ton nutzt sie nicht, und sie speichert keine
-   Bilder.
-2. **Ein Kurzbefehl:** Steht unten im Fenster noch kein **✓ Kurzbefehl**, dort auf **Kurzbefehl hinzufügen** klicken. Es
-   öffnet sich Apples App Kurzbefehle: Auch dort auf **Kurzbefehl hinzufügen** klicken. Mit diesem Kurzbefehl stellt
-   DisplayQuad die Fenster in ihre Bereiche und braucht deshalb die Erlaubnis *Bedienungshilfen* nicht. Jeden Schritt
-   des Kurzbefehls können Sie in der App Kurzbefehle ansehen.
+1. **Fenster öffnen.** DisplayQuad sitzt ganz oben am Bildschirm, rechts in der Zeile mit der Uhr. Klicken Sie dort auf das
+   Symbol mit den vier Kacheln und dann auf **Fenster öffnen …**
+2. **Aufteilung wählen.** Klicken Sie den Monitor an, den Sie teilen möchten. Wählen Sie dann, wie viele Bereiche
+   nebeneinander und übereinander liegen sollen. Zum Ausprobieren genügen 2 Spalten. Die Breite ändern Sie, indem Sie im Bild
+   den weißen Griff zwischen den Spalten ziehen.
+3. **Teilen.** Klicken Sie auf den blauen Knopf, zum Beispiel **2 Bereiche teilen**. Das alte Bild bleibt einige Sekunden
+   stehen und wird kurz dunkel, dann erscheinen die Bereiche. Das ist normal. Beim ersten Mal fragt die App danach
+   **Aufteilung behalten?** Klicken Sie innerhalb von 15 Sekunden auf **Behalten**. Tun Sie nichts, ist Ihr Monitor danach
+   wieder wie vorher.
+4. **Fenster verteilen.** Ziehen Sie ein Fenster an seinem oberen Rand in einen Bereich. Klicken Sie oben links im Fenster auf
+   den grünen Knopf, füllt es den ganzen Bereich. So läuft links der Film, und rechts bleiben Ihre E-Mails.
+5. **Wieder beenden.** Klicken Sie oben auf das Symbol mit den vier Kacheln und dann auf **Teilung beenden**. Ihr Monitor
+   ist wieder ein einziger großer Bildschirm.
 
-   Unten im Fenster muss jetzt **✓ Aufnahme** und **✓ Kurzbefehl** stehen.
-3. Monitor, Spalten und Zahl der Bereiche übereinander wählen. Auf **… Bereiche teilen** klicken.
-4. Beim ersten Mal mit einer Aufteilung fragt die App **Aufteilung behalten?** Klicken Sie innerhalb von 15 Sekunden auf
-   **Behalten**, dann merkt sich die App das: Diese Aufteilung startet künftig ohne Frage. Sonst endet die Teilung, und der
-   Monitor ist wieder ungeteilt.
+**Notaus:** Halten Sie Control (⌃), Option (⌥) und Command (⌘) gedrückt, die drei Tasten links neben der Leertaste, und
+drücken Sie Esc. Das beendet die Teilung. Ist gerade das Menü von DisplayQuad offen, klicken Sie zuerst daneben.
 
-## Benutzen
-
-- **Vollbild:** Ein Vollbild-Fenster füllt nur seinen Bereich. Ist beim Teilen schon eines offen, zieht es in einen Bereich
-  um und bleibt im Vollbild.
-- **Aufteilung speichern:** im Fenster auf **Speichern** klicken. Danach steht sie im Menü, ein Klick startet sie.
-- **Aufteilung ändern:** erst die Teilung beenden, dann im Fenster eine andere wählen. Eine gespeicherte Aufteilung im
-  Menü können Sie jederzeit anklicken; sie ersetzt die laufende Teilung.
-- **Bitte warten,** solange ein Fenster *Bildschirme werden aufgebaut* oder *Bildschirme werden abgebaut* meldet. Es
-  schließt sich, wenn alles fertig ist. Das alte Bild bleibt dabei einige Sekunden auf dem Monitor stehen und blendet aus,
-  dann blendet das neue ein.
-- **MacBook mit externen Monitoren:** Teilen Sie den eingebauten Bildschirm nur, wenn es sein muss. Ist er mitgeteilt, baut
-  sich nach jedem Aufklappen alles neu auf (etwa 25 Sekunden). Sonst bleibt die Teilung stehen und passt sich in etwa
-  2 Sekunden an.
-
-## Teilung beenden / Notaus
-
-- Symbol in der Menüleiste → **Teilung beenden**, oder **Control + Option + Command + Escape** (⌃⌥⌘Esc) drücken.
-- Das Kürzel wirkt nicht, solange das Menü von DisplayQuad offen ist. Erst danebenklicken, dann drücken.
-- **Zeigt macOS während einer Teilung eine Frage, die sich nicht anklicken lässt:** ⌃⌥⌘Esc drücken, beantworten, neu
-  teilen.
-- **Bleibt das Bild stehen:** nichts an- oder abstecken. Möglichst **Teilung beenden** wählen, dann ab- und wieder anmelden.
-
-## Entfernen
-
-1. Im DisplayQuad-Fenster **Beim Anmelden starten** ausschalten.
-2. Die Teilung beenden, dann DisplayQuad beenden (**App beenden**).
-3. DisplayQuad aus dem Programme-Ordner in den Papierkorb ziehen.
-4. In Systemeinstellungen → Datenschutz & Sicherheit → Aufnahme von Bildschirm & Systemaudio DisplayQuad aus der Liste
-   entfernen.
-5. In der App Kurzbefehle den Kurzbefehl **DisplayQuad** löschen. Gleichen Sie Kurzbefehle über iCloud ab, verschwindet er
-   auch auf Ihren anderen Geräten.
-6. Wer auch die Dateien der App löschen möchte: im Finder Gehe zu → Gehe zu Ordner … wählen, `~/Library/Logs/Teiler`
-   eingeben und diesen Ordner löschen. Gespeicherte Aufteilungen und Einstellungen löscht im Programm Terminal der
-   Befehl `defaults delete com.displayquad.app`.
+Eine andere Aufteilung wählen Sie im Fenster, nachdem Sie die laufende beendet haben. Gespeicherte Aufteilungen können Sie im
+Menü jederzeit anklicken.
 
 ## Gut zu wissen
 
-- **Getestet auf** einem MacBook Pro (M5 Max) mit zwei Studio Displays und einem Mac mini (M2) mit einem Breitbild-Monitor
-  ohne Retina (3440 × 1440), beide mit macOS 27.3. Eine frühere Fassung lief auch auf einem MacBook Air (M2) mit einem
-  Studio Display.
-- **Nicht getestet:** Sidecar, AirPlay, DisplayLink, Monitore im Hochformat.
-- **Kopiergeschützte Videos:** In unserem Test auf dem MacBook Pro lief ein Netflix-Film als Vollbild in einem Bereich.
-  Andere Streaming-Dienste sind nicht getestet.
-- **Auf- und Abbau brauchen Zeit:** mit 4 bis 6 Bereichen in unseren Messungen jeweils etwa 10 Sekunden.
-- **Vollbild-Fenster** haben Grenzen. Beenden Sie die Teilung, bleiben sie im Vollbild und liegen auf ihrem Monitor neben
-  dem Schreibtisch: Sie erreichen sie durch Wischen. Nach einer Unterbrechung (Deckel, Ruhezustand, Kabel) müssen Sie
-  eventuell einmal wischen, um ein Vollbild wieder zu sehen. Ist der MacBook-Bildschirm mitgeteilt, kann es nach dem
-  Aufklappen in einem Bereich des MacBook landen. Verdecken beim Teilen Vollbild-Fenster alle Monitore, können Fenster
-  dahinter in einen anderen Bereich geraten.
-- **Ruhezustand bei Bildschirmfreigabe:** Ist ein anderer Mac über die Bildschirmfreigabe verbunden, wenn Sie diesen Mac
-  in den Ruhezustand versetzen, können die Bildschirme noch einmal für einige Sekunden angehen. Nach dem Aufwecken baut
-  sich die Teilung wie gewohnt wieder auf.
-- **Was die App liest:** Programmnamen sowie Titel, Lage und Größe Ihrer Fenster, um jedes an seinen Platz zu stellen.
-  Lage und Größe gibt sie dem Kurzbefehl in einer vorübergehenden Datei mit und löscht sie gleich danach. Einen Titel
-  schreibt sie nur dazu, wenn die Lage allein ein Fenster nicht eindeutig bestimmt. Nichts davon verlässt Ihren Mac.
-- **Nicht dokumentierte Apple-Schnittstelle:** DisplayQuad legt damit die Bereiche an. Ein macOS-Update kann sie ändern.
-- **Protokoll:** `~/Library/Logs/Teiler/protokoll.txt`, auf Deutsch, bleibt auf Ihrem Mac. „Teiler“ ist der interne Name.
+- **Das Teilen dauert einige Sekunden.** Mit vier bis sechs Bereichen waren es in unseren Messungen etwa 10 Sekunden, beim
+  Beenden genauso. Ein Fenster zeigt, wie weit es ist. Warten Sie bitte, bis es sich schließt.
+- **Schrift größer oder kleiner:** Sie können wählen, wie groß Schrift und Fenster in den Bereichen erscheinen, in fünf
+  Stufen. Das geht auf besonders scharfen Bildschirmen, die Apple „Retina“ nennt, zum Beispiel einem Studio Display. Andere
+  Monitore teilen Sie genauso, Schrift und Fenster bleiben dort aber so groß wie ohne Teilung (*Wie heute*).
+- **Filme:** In unserem Test auf dem MacBook Pro lief ein Netflix-Film im Vollbild in einem Bereich. Andere
+  Streaming-Dienste haben wir nicht ausprobiert.
+- **Wo ist mein Fenster im Vollbild?** Nach dem Beenden der Teilung ist es weiter im Vollbild und liegt neben Ihrem
+  Schreibtisch. Auch nach dem Ruhezustand kann das so sein. Wischen Sie mit drei Fingern auf dem Trackpad oder drücken Sie
+  Control und die Pfeiltaste nach rechts.
+- **MacBook mit Monitor:** Teilen Sie am besten den Monitor und nicht den Bildschirm des MacBook. Sonst baut sich nach jedem
+  Aufklappen alles neu auf, das dauert etwa 25 Sekunden.
+- **Monitor abgezogen:** Ziehen Sie einen von mehreren geteilten Monitoren ab, bleiben die anderen geteilt. Stecken Sie ihn
+  wieder an, baut sich in etwa einer halben Minute alles von selbst neu auf. Ist der Bildschirm gesperrt, geschieht das nach
+  dem Entsperren.
+- **Nach einem Update von macOS** kann es sein, dass die App erst angepasst werden muss. Sie nutzt eine Technik von Apple,
+  die nicht offiziell beschrieben ist.
+- **Womit wir getestet haben:** MacBook Pro (M5 Max) mit zwei Studio Displays und Mac mini (M2) mit einem Breitbild-Monitor
+  (3440 × 1440), beide mit macOS 27.3. Eine frühere Fassung lief auch auf einem MacBook Air (M2) mit einem Studio Display.
+  Nicht getestet: ein iPad als zweiter Bildschirm (Sidecar), kabellose Bildschirme (AirPlay), Adapter mit DisplayLink und
+  hochkant gestellte Monitore.
 
-## Selbst bauen
+## Wenn etwas nicht klappt
+
+- **Ich finde DisplayQuad nicht:** Unten im Dock gibt es kein Symbol. Klicken Sie im Ordner „Programme“ doppelt auf
+  DisplayQuad. Dann ist das Symbol mit den vier Kacheln oben rechts am Bildschirm, und ein weiterer Doppelklick öffnet das
+  Fenster. Nach einem Neustart Ihres Mac ist das wieder nötig. Soll es von selbst gehen, klicken Sie im Fenster auf **Beim
+  Anmelden starten**.
+- **Es steht weiter „✗ Aufnahme“ da:** Öffnen Sie Systemeinstellungen → Datenschutz & Sicherheit → Aufnahme von Bildschirm &
+  Systemaudio. Klicken Sie in der Liste auf DisplayQuad und darunter auf das Minuszeichen. Klicken Sie danach im Fenster von
+  DisplayQuad noch einmal auf **Erlauben** und machen Sie weiter wie in Schritt 5 beim Installieren.
+- **DisplayQuad nennt eine falsche Einstellung:** *Monitore verwenden verschiedene Spaces* muss eingeschaltet sein
+  (Systemeinstellungen → Schreibtisch & Dock). Melden Sie sich nach dem Umschalten einmal ab und wieder an. Die
+  Bildschirm-Spiegelung muss aus sein, also keine zwei Bildschirme dasselbe Bild zeigen (Systemeinstellungen → Displays).
+- **Eine Frage lässt sich nicht anklicken:** Drücken Sie die Tasten für das Notaus (⌃⌥⌘Esc, siehe oben). Beantworten Sie die Frage und
+  teilen Sie neu.
+- **Das Bild steht länger als eine Minute still:** Bitte nichts an- oder abstecken. Beenden Sie die Teilung, im Menü oder mit
+  ⌃⌥⌘Esc. Klicken Sie dann oben links auf den Apfel, melden Sie sich ab und wieder an.
+- **„DisplayQuad ist beschädigt“:** Legen Sie DisplayQuad und „DisplayQuad.dmg“ in den Papierkorb und laden Sie die App noch
+  einmal herunter.
+
+## Entfernen
+
+1. Beenden Sie die Teilung. Steht im Fenster von DisplayQuad vor **Beim Anmelden starten** ein grüner Haken, klicken Sie
+   darauf. Klicken Sie dann auf **App beenden**.
+2. Ziehen Sie DisplayQuad aus dem Ordner „Programme“ in den Papierkorb.
+3. Öffnen Sie Apples App „Kurzbefehle“ und löschen Sie dort **DisplayQuad**. Gleichen Sie Kurzbefehle über iCloud ab,
+   verschwindet er auch auf Ihren anderen Geräten.
+
+Das genügt. Wer auch die letzten Reste löschen möchte, findet den Weg im nächsten Abschnitt.
+
+## Für Fachleute
+
+- **Was die App liest:** Programmnamen sowie Titel, Lage und Größe der Fenster, um jedes an seinen Platz zu stellen. Lage und
+  Größe gibt sie dem Kurzbefehl in einer vorübergehenden Datei mit und löscht sie gleich danach. Einen Titel schreibt sie nur
+  dazu, wenn die Lage allein ein Fenster nicht eindeutig bestimmt. Die Erlaubnis *Bedienungshilfen* braucht sie nicht. Im
+  Programm gibt es keinen Netzwerkcode.
+- **Nicht dokumentierte Apple-Schnittstelle:** Damit legt DisplayQuad die Bereiche als virtuelle Bildschirme an.
+- **Nicht notarisiert:** Die App ist signiert, aber nicht von Apple beglaubigt und nicht im App Store.
+- **Grenzen bei Vollbild-Fenstern:** Ist der MacBook-Bildschirm mitgeteilt, kann ein Vollbild nach dem Aufklappen in einem
+  Bereich des MacBook landen. Verdecken beim Teilen Vollbild-Fenster alle Monitore, können Fenster dahinter in einen anderen
+  Bereich geraten.
+- **Ruhezustand bei Bildschirmfreigabe:** Ist ein anderer Mac über die Bildschirmfreigabe verbunden, wenn Sie diesen Mac in
+  den Ruhezustand versetzen, können die Bildschirme noch einmal für einige Sekunden angehen. Nach dem Aufwecken baut sich die
+  Teilung wie gewohnt wieder auf.
+- **Protokoll:** `~/Library/Logs/Teiler/protokoll.txt`, auf Deutsch, bleibt auf Ihrem Mac. „Teiler“ ist der interne Name.
+- **Reste löschen:** DisplayQuad unter *Aufnahme von Bildschirm & Systemaudio* aus der Liste entfernen, den Ordner
+  `~/Library/Logs/Teiler` löschen, Einstellungen und gespeicherte Aufteilungen mit `defaults delete com.displayquad.app`.
+
+### Selbst bauen
 
 Sie brauchen die Xcode-Befehlszeilenwerkzeuge (`xcode-select --install`), für die Tests das vollständige Xcode.
 
@@ -146,15 +177,15 @@ bash bauen.sh --adhoc
 
 Das Ergebnis liegt in `build/`. Nach jedem neuen Bau DisplayQuad in der Liste *Aufnahme von Bildschirm & Systemaudio* mit
 „−“ entfernen und neu erlauben. Der signierte Kurzbefehl liegt bei, eine unsignierte Fassung schreibt
-`werkzeuge/kurzbefehl-bauen.py`. Die Kommentare im Code sind Deutsch, das interne Modul heißt „Teiler“. Projekte, von denen wir gelernt haben:
+`werkzeuge/kurzbefehl-bauen.py`. Die Kommentare im Code sind Deutsch. Projekte, von denen wir gelernt haben:
 [DRITTE-LIZENZEN.md](DRITTE-LIZENZEN.md).
 
 ## Rückmeldungen
 
-Einen Fehler gefunden oder auf einem anderen Mac ausprobiert? Bitte eine
-[Meldung (Issue)](https://github.com/displayquad/displayquad/issues) anlegen und Mac-Modell und macOS-Version angeben.
-Wenn Sie das Protokoll anhängen, sehen Sie es vorher an: Es enthält die Namen von Programmen, die Sie benutzen.
-Ein Freizeitprojekt, ohne Zusage zu Antwortzeiten.
+Einen Fehler gefunden oder auf einem anderen Mac ausprobiert? Schreiben Sie uns bitte eine
+[Meldung](https://github.com/displayquad/displayquad/issues) und nennen Sie Ihr Mac-Modell und die macOS-Version. Dafür
+brauchen Sie ein kostenloses GitHub-Konto. Wenn Sie das Protokoll anhängen, sehen Sie es vorher an: Es enthält die Namen von
+Programmen, die Sie benutzen. DisplayQuad ist ein Freizeitprojekt, wir können keine Antwortzeiten zusagen.
 
 ## Lizenz
 

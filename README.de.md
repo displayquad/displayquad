@@ -4,6 +4,8 @@
 
 Die App teilt einen Monitor in 2 bis 9 Bereiche. Ihr Mac behandelt jeden Bereich wie einen eigenen Bildschirm.
 
+▶ [**Film ansehen**](https://youtu.be/DiKraKNbBVw) (auf YouTube, 2 Minuten)
+
 Webseite: [displayquad.com](https://displayquad.com) · [English version](README.md)
 
 <p align="center"><img src="docs/bilder/fenster-de.png" width="712" alt="Das DisplayQuad-Fenster: Monitore, Aufteilung und Größe wählen"></p>

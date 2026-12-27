@@ -125,6 +125,23 @@ Menü jederzeit anklicken.
   Nicht getestet: ein iPad als zweiter Bildschirm (Sidecar), kabellose Bildschirme (AirPlay), Adapter mit DisplayLink und
   hochkant gestellte Monitore.
 
+## Den geteilten Mac von einem anderen Mac aus bedienen
+
+Das geht mit Apples App „Bildschirmfreigabe“. Beim ersten Mal bekommt man vielleicht einen Schreck: Alles ist winzig, und der
+geteilte Monitor ist zweimal zu sehen. **Keine Sorge, das ist normal. Es ist nichts kaputt.**
+
+So wird das Bild groß:
+
+1. Klicken Sie im Fenster der Bildschirmfreigabe oben rechts auf **Alle Bildschirme**. Es öffnet sich eine Liste.
+2. Klicken Sie darin auf einen Bildschirm, zum Beispiel auf **Bildschirm 2**. Das Fenster zeigt jetzt nur noch diesen einen, und
+   er ist größer.
+3. Ist es nicht der richtige? Klicken Sie wieder auf dieselbe Stelle oben rechts und wählen Sie den nächsten. Probieren Sie ruhig,
+   dabei kann nichts passieren. Oben rechts steht jetzt zum Beispiel **Display 2**, das ist derselbe wie Bildschirm 2.
+
+**Die Maus bewirkt nichts?** Dann haben Sie einen Bildschirm gewählt, der nur intern von DisplayQuad benutzt wird und am
+Originalgerät nicht zusätzlich zu sehen ist. Er ist nicht bedienbar. In der Liste steht er oft ganz unten. Wählen Sie einen
+anderen, dort reagiert die Maus wieder.
+
 ## Wenn etwas nicht klappt
 
 - **Ich finde DisplayQuad nicht:** Unten im Dock gibt es kein Symbol. Klicken Sie im Ordner „Programme“ doppelt auf

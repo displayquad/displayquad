@@ -114,6 +114,22 @@ To choose another layout in the window, end the running split first. You can cli
   an iPad as a second display (Sidecar), wireless displays (AirPlay), DisplayLink adapters and monitors in portrait
   orientation.
 
+## Use the split Mac from another Mac
+
+You can do this with Apple's Screen Sharing app. The first time, you may get a bit of a shock: everything is tiny, and the split
+monitor shows up twice. **Don't worry, this is normal. Nothing is broken.**
+
+To make the picture bigger:
+
+1. In the Screen Sharing window, click **All Displays** in the top right corner. A list opens.
+2. Click one of the displays in it, for example **Display 2**. The window now shows only that one, and it is bigger.
+3. Not the right one? Click the same spot in the top right corner again and choose the next one. Feel free to try them all, nothing
+   can go wrong.
+
+**The mouse does nothing?** Then you have chosen a display that DisplayQuad only uses internally and that you don't see as an extra
+screen on the Mac itself. You can't control it. It is often at the very bottom of the list. Choose a different one, and the mouse
+works again.
+
 ## If something goes wrong
 
 - **I can't find DisplayQuad:** there is no symbol in the Dock at the bottom. Double-click DisplayQuad in the "Applications"

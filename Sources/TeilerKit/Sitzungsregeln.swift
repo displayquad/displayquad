@@ -5,8 +5,12 @@
 import Foundation
 
 extension Teilform {
-    /// Kurzform fürs Protokoll: „6/1,6/2“ (je Spalte Zwölftel/Bereiche, links → rechts).
-    public var kurz: String { spalten.map { "\($0.zwoelftel)/\($0.bereiche)" }.joined(separator: ",") }
+    /// Kurzform fürs Protokoll, je Spalte links → rechts: glatt „6/2“ (Zwölftel/Bereiche), sonst „7441/5000+7000“ (Breite/Höhen).
+    public var kurz: String {
+        spalten.map { s in
+            s.zwoelftel.map { "\($0)/\(s.bereiche)" } ?? "\(s.breite)/" + s.hoehen.map(String.init).joined(separator: "+")
+        }.joined(separator: ",")
+    }
 
     /// Protokolltext: der Name der Vorlage wie bisher (z. B. „vier“), sonst „Form 6/1,6/2“.
     public var beschreibung: String { Teilung(form: self).map { "\($0)" } ?? "Form \(kurz)" }

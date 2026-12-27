@@ -8,9 +8,9 @@ The app splits a monitor into 2 to 9 areas. Your Mac treats each area like a sep
 
 Website: [displayquad.com](https://displayquad.com) · [Deutsche Fassung](README.de.md)
 
-<p align="center"><img src="docs/bilder/fenster-en.png" width="712" alt="The DisplayQuad window: choose displays, layout and size"></p>
+<p align="center"><img src="docs/bilder/fenster-en.png" width="884" alt="The DisplayQuad window: choose displays, layout and size"></p>
 
-<p align="center"><img src="docs/bilder/echt.jpg" width="712" alt="Screenshot of one monitor with three areas, each with its own menu bar"><br>
+<p align="center"><img src="docs/bilder/echt.jpg" width="884" alt="Screenshot of one monitor with three areas, each with its own menu bar"><br>
 <sub>Real screenshot: one monitor with three areas. Each has its own menu bar at the top, the row with the Apple symbol.</sub></p>
 
 ## What the app does
@@ -19,6 +19,7 @@ Website: [displayquad.com](https://displayquad.com) · [Deutsche Fassung](README
   also has its own desktops (Apple calls them "Spaces"), and you switch between them separately.
 - **As many areas as you need:** up to three side by side and up to three one above the other. A large monitor has room for
   more than a small one.
+- **The width and height you want:** drag the lines between the areas in the window, both vertical and horizontal.
 - **Several monitors:** split one of them or all, up to 12 areas in total. The screen of a MacBook can be split too.
 - **Save your layouts:** click *Save* in the window. DisplayQuad remembers up to five for the monitors that are connected at the
   moment. One click in the menu brings each of them back.
@@ -71,10 +72,13 @@ app. This one moves your windows into the areas. You can look at every step it t
 ## Split and go back to one screen
 
 1. **Open the window.** DisplayQuad sits at the very top of your screen, on the right in the row with the clock. Click the
-   symbol with four tiles there, then **Open Window…**
+   symbol with four tiles there, then **Open Window…** If you can't see the symbol, the first point under "If something goes
+   wrong" helps.
 2. **Choose a layout.** Click the monitor you want to split. Then choose how many areas you want side by side and one above
-   the other. To try it out, 2 columns are enough. To change the width, drag the white handle between the columns in the
-   picture.
+   the other. To try it out, 2 columns are enough. To make an area wider or taller, drag the white handle on the line in
+   the picture, for example to the right. With **Grid**, the line snaps to fixed positions, such as the middle. With **Free**, it
+   stays where you let go. You switch between the two at the top of the window. If the line does not move, try **Free**. It stops
+   before an area becomes too small.
 3. **Split.** Click the blue button, for example **Split into 2 areas**. The old picture stays for a few seconds and goes dark
    for a moment, then the areas appear. That is normal. The first time, the app then asks **Keep this split?** Click **Keep**
    within 15 seconds. If you do nothing, your monitor goes back to how it was.
@@ -105,8 +109,8 @@ To choose another layout in the window, end the running split first. You can cli
 - **Unplugging a monitor:** if you unplug one of several split monitors, the others stay split. Plug it back in, and
   everything is set up again by itself in about half a minute. If the screen is locked, this happens after you unlock it.
 - **After a macOS update,** the app may have to be adapted first. It uses Apple technology that is not officially documented.
-- **What we tested with:** MacBook Pro (M5 Max) with two Studio Displays and Mac mini (M2) with an ultrawide monitor
-  (3440 × 1440), both with macOS 27.3. An earlier version also ran on a MacBook Air (M2) with one Studio Display. Not tested:
+- **What we tested with:** MacBook Pro (M5 Max) with two Studio Displays and macOS 27.3. Earlier versions also ran on a Mac
+  mini (M2) with an ultrawide monitor (3440 × 1440) and on a MacBook Air (M2) with one Studio Display. Not tested:
   an iPad as a second display (Sidecar), wireless displays (AirPlay), DisplayLink adapters and monitors in portrait
   orientation.
 
@@ -115,6 +119,8 @@ To choose another layout in the window, end the running split first. You can cli
 - **I can't find DisplayQuad:** there is no symbol in the Dock at the bottom. Double-click DisplayQuad in the "Applications"
   folder. The symbol with four tiles is then at the top right of your screen, and another double-click opens the window. You
   need to do this again after restarting your Mac. If you want it to happen by itself, click **Launch at Login** in the window.
+  If the row at the top is very full, especially in a narrow area, your Mac does not show every symbol. The double-click still
+  opens the window. Click **End Split** there when you are done.
 - **It still says "✗ Recording":** open System Settings → Privacy & Security → Screen & System Audio Recording. Click
   DisplayQuad in the list and then the minus sign below it. Then click **Allow** in the DisplayQuad window again
   and continue as in step 5 of the installation.

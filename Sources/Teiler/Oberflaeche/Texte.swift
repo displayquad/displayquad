@@ -93,10 +93,11 @@ enum T {
     static func bereicheAnzahl(_ n: String) -> String { L("\(n) Bereiche", "\(n) areas") }
     static var ungeteilt: String { L("ungeteilt", "not split") }
     static var nichtGeteilt: String { L("Nicht geteilt — dieser Monitor bleibt, wie er ist.", "Not split — this display stays as it is.") }
-    static var breiteGriff: String { L("Breite: Griff im Bild ziehen", "Width: drag the handle") }
+    static var linienHinweis: String { L("Breite und Höhe: Linien im Bild ziehen", "Width and height: drag the lines") }
     static var spaltenNebeneinander: String { L("Spalten nebeneinander", "Columns side by side") }
     static var bereicheUebereinander: String { L("Bereiche übereinander", "Areas stacked") }
     static var gleichBreit: String { L("Gleich breit", "Equal widths") }
+    static var gleichHoch: String { L("Gleich hoch", "Equal heights") }
     static var einBereichWeniger: String { L("Ein Bereich weniger", "One area fewer") }
     static var einBereichMehr: String { L("Ein Bereich mehr", "One more area") }
     static var hoechstensUebereinander: String { L("Höchstens 3 übereinander", "At most 3 stacked") }
@@ -117,9 +118,36 @@ enum T {
     static func andererMonitorGehtNicht(_ name: String) -> String {
         L("„\(name)“: diese Aufteilung geht dort so nicht.", "“\(name)”: this split is not possible there.")
     }
-    /// „Jeder Bereich wirkt wie “ + Größe (fett) + „.“ — einzeln, damit die Größen fett gesetzt werden können.
-    static var jederBereichWirkt: String { L("Jeder Bereich wirkt wie ", "Each area behaves like ") }
-    static var dieBereicheWirken: String { L("Die Bereiche wirken wie ", "The areas behave like ") }
+
+    // Linien ziehen
+    static var linienZiehen: String { L("Linien ziehen:", "Drag lines:") }
+    static var linienRaster: String { L("Raster", "Grid") }
+    static var linienFrei: String { L("Frei", "Free") }
+    static var rastetEin: String { L("rastet bei ¼, ⅓, ½, ⅔ und ¾ ein", "snaps to ¼, ⅓, ½, ⅔ and ¾") }
+    static var jedeStelle: String { L("jede Stelle ist möglich", "any position works") }
+    static var zahlenZeigen: String {
+        L("Die Zahlen zeigen, wie groß jeder Bereich wirkt.", "Each area behaves like a display of the size shown.")
+    }
+    static var pfeiltasten: String {
+        L("Pfeiltasten verschieben die Linie um 1 Punkt, mit ⇧ um 10.", "Arrow keys move the line by 1 point, or by 10 with ⇧.")
+    }
+    static var imRasterFest: String {
+        L("Im Raster geht hier keine andere Stelle. Mit „Frei“ lässt sich die Linie ziehen.",
+          "The grid allows no other position here. Choose “Free” to move this line.")
+    }
+    static var linieFest: String {
+        L("Diese Linie ist fest, sonst würde ein Bereich zu klein.", "This line can’t move: an area would become too small.")
+    }
+    /// Schild beim Ziehen, aus den Anteilen (12 000stel) der zwei Nachbarn: „⅓  |  ⅔“, „oben 40,0 %  |  unten 60,0 %“.
+    static func linienschild(_ a: Int, _ b: Int, uebereinander: Bool, raster: Bool) -> String {
+        let brueche = [3_000: "¼", 4_000: "⅓", 6_000: "½", 8_000: "⅔", 9_000: "¾"]
+        func anteil(_ x: Int) -> String {
+            if raster, let bruch = brueche[x] { return bruch }
+            let zahl = String(format: "%.1f", Double(x) * 100 / Double(Teilform.ganz))
+            return L(zahl.replacingOccurrences(of: ".", with: ",") + " %", zahl + "%")
+        }
+        return uebereinander ? "\(oben) \(anteil(a))  |  \(unten) \(anteil(b))" : "\(anteil(a))  |  \(anteil(b))"
+    }
 
     // Speicherplätze (Entwurf 2b)
     static var gespeichertFuerSet: String { L("Gespeichert für dieses Monitorset", "Saved for these displays") }
@@ -163,14 +191,6 @@ enum T {
           "Waiting for approval — allow it in System Settings under “Login Items”.")
     }
 
-    /// Eine Größe: „Jeder Bereich wirkt wie B × H.“ · mehrere (groß links/rechts): „Die Bereiche wirken wie B × H und B × H.“
-    static func bereichsgroessen(_ g: [CGSize]) -> String {
-        let texte = g.map { groesse(Int($0.width.rounded()), Int($0.height.rounded())) }
-        return texte.count == 1
-            ? L("Jeder Bereich wirkt wie \(texte[0]).", "Each area behaves like \(texte[0]).")
-            : L("Die Bereiche wirken wie \(texte.joined(separator: " und ")).",
-                "The areas behave like \(texte.joined(separator: " and ")).")
-    }
     /// „1920 × 1080“ — in beiden Sprachen gleich.
     static func groesse(_ breite: Int, _ hoehe: Int) -> String { "\(breite) × \(hoehe)" }
 

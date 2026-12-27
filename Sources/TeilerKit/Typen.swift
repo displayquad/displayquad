@@ -54,29 +54,64 @@ public enum Stufe: Int, CaseIterable, Codable, Sendable {
 
 // MARK: - Ausbau „Baukasten“ (plaene/ausbau-freie-aufteilung.md, Fassung 3.1; Akte 017)
 
-/// Die Form einer Teilung an EINEM Monitor („Baukasten“): 1–3 Spalten nebeneinander, jede mit 1–3 gleich hohen Bereichen
-/// übereinander; Breiten in Zwölfteln der Monitorbreite. Ungeteilt = keine Teilform (nil).
+/// Die Form einer Teilung an EINEM Monitor („Baukasten“): 1–3 Spalten nebeneinander, jede mit 1–3 Bereichen übereinander;
+/// Breiten und Höhen in 12 000steln des Monitors (¼ ⅓ ½ ⅔ ¾ bleiben so ganze Zahlen). Ungeteilt = keine Teilform (nil).
 /// Name nicht „Form“: SwiftUI hat einen gleichnamigen Typ (Mehrdeutigkeit im App-Modul).
 public struct Teilform: Hashable, Codable, Sendable {
     public struct Spalte: Hashable, Codable, Sendable {
-        public var zwoelftel: Int      // Breite 3 … 12 (jede Spalte ≥ ¼); die Oberfläche rastet bei 3, 4, 6, 8, 9
-        public var bereiche: Int       // 1 … 3 übereinander
-        public init(zwoelftel: Int, bereiche: Int) { self.zwoelftel = zwoelftel; self.bereiche = bereiche }
+        public var breite: Int         // Anteil an der Monitorbreite
+        public var hoehen: [Int]       // Anteile an der Monitorhöhe, oben → unten (1 … 3)
+        public var bereiche: Int { hoehen.count }
+        public init(breite: Int, hoehen: [Int]) { self.breite = breite; self.hoehen = hoehen }
+        /// Eine glatte Spalte: Breite in Zwölfteln, gleich hohe Bereiche.
+        public init(zwoelftel: Int, bereiche: Int) {
+            self.init(breite: zwoelftel * 1000, hoehen: Teilform.gleich(bereiche))
+        }
+        /// Breite in Zwölfteln, nur bei einer glatten Spalte (ganze Zwölftel, gleich hohe Bereiche).
+        public var zwoelftel: Int? { breite % 1000 == 0 && hoehen == Teilform.gleich(bereiche) ? breite / 1000 : nil }
+
+        /// Glatte Spalten stehen im Speicher wie in Fassung 1.0 (`zwoelftel`, `bereiche`), alle anderen mit `breite` und `hoehen`.
+        private enum CodingKeys: String, CodingKey { case zwoelftel, bereiche, breite, hoehen }
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            if let breite = try c.decodeIfPresent(Int.self, forKey: .breite) {
+                self.init(breite: breite, hoehen: try c.decode([Int].self, forKey: .hoehen))
+            } else {
+                self.init(zwoelftel: try c.decode(Int.self, forKey: .zwoelftel), bereiche: try c.decode(Int.self, forKey: .bereiche))
+            }
+        }
+        public func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            if let zwoelftel {
+                try c.encode(zwoelftel, forKey: .zwoelftel)
+                try c.encode(bereiche, forKey: .bereiche)
+            } else {
+                try c.encode(breite, forKey: .breite)
+                try c.encode(hoehen, forKey: .hoehen)
+            }
+        }
     }
     public var spalten: [Spalte]       // links → rechts
     public init(_ spalten: [Spalte]) { self.spalten = spalten }
 
     public static let hoechstensJeMonitor = 9
     public static let hoechstensGesamt = 12          // über alle Monitore eines Sets
-    public static let mindestZwoelftel = 3
+    /// Das Ganze, in dem Breiten und Höhen gezählt werden.
+    public static let ganz = 12_000
+    /// `n` gleiche Anteile (1 … 3); bei jeder anderen Zahl Nullen, damit die Form ungültig ist.
+    public static func gleich(_ n: Int) -> [Int] {
+        (1...3).contains(n) ? Array(repeating: ganz / n, count: n) : Array(repeating: 0, count: max(0, min(n, 99)))
+    }
 
     public var anzahl: Int { spalten.reduce(0) { $0 + $1.bereiche } }
-    /// 1–3 Spalten, jede ≥ 3 Zwölftel und mit 1–3 Bereichen, zusammen genau 12 Zwölftel und mindestens 2 Bereiche.
+    /// 1–3 Spalten mit je 1–3 Bereichen, Breiten und Höhen je zusammen genau `ganz`, kein Anteil leer, mindestens 2 Bereiche.
     /// (Mindestgröße und Sperrbreiten prüft erst die Rechnung am Monitor.)
     public var istGueltig: Bool {
         (1...3).contains(spalten.count)
-            && spalten.allSatisfy { $0.zwoelftel >= Self.mindestZwoelftel && (1...3).contains($0.bereiche) }
-            && spalten.reduce(0) { $0 + $1.zwoelftel } == 12
+            && spalten.allSatisfy { s in
+                s.breite > 0 && (1...3).contains(s.bereiche) && s.hoehen.allSatisfy { $0 > 0 } && s.hoehen.reduce(0, +) == Self.ganz
+            }
+            && spalten.reduce(0) { $0 + $1.breite } == Self.ganz
             && anzahl >= 2
     }
 }
@@ -167,8 +202,7 @@ public struct Bereich: Equatable, Sendable {
     public var rahmen: CGRect      // Lage des gedachten Bildschirms in der NEUEN Welt (Punkte, ganzzahlig)
     public var pixel: CGSize       // rahmen.size × faktor — Größe des Aufnahmebilds
     public var kachel: CGRect      // wo das Bild auf dem echten Monitor liegt: Punkte relativ zum Monitor-Ursprung,
-                                   // Spaltenbreite aus den Zwölfteln, Höhe = Monitorhöhe / Bereiche der Spalte (Rest jeweils an
-                                   // die ersten).
+                                   // Breite und Höhe aus den Anteilen der Teilform (`roheBereichsmasse`).
                                    // Bei .wieHeute ist kachel.size == rahmen.size (Bild 1:1).
     public init(nummer: Int, rahmen: CGRect, pixel: CGSize, kachel: CGRect) {
         self.nummer = nummer; self.rahmen = rahmen; self.pixel = pixel; self.kachel = kachel

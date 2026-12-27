@@ -564,15 +564,6 @@ struct Umstellung {
         return Stufe.allCases.filter { (try? berechneAufteilung(monitor: m, form: f, stufe: $0, andere: a)) != nil }
     }
 
-    var bereichsgroessen: [CGSize] {
-        guard let m = gewaehlterMonitor,
-              let a = try? berechneAufteilung(monitor: m, form: formDesGewaehlten, stufe: stufe, andere: andere(als: m))
-        else { return [] }
-        var groessen: [CGSize] = []
-        for b in a.bereiche where !groessen.contains(b.rahmen.size) { groessen.append(b.rahmen.size) }
-        return groessen
-    }
-
     /// Lage von vor der Teilung: während einer Teilung die gemessene Liste `vorher` (vor Schritt 2: `monitore`, die während
     /// einer Teilung nicht nachgemessen wird), sonst die aktuelle Liste.
     private var lageVorDerTeilung: [Monitor] {

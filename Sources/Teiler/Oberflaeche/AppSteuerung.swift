@@ -264,7 +264,10 @@ import TeilerKit
             fenster = f
             klickeBeobachten()
         }
-        if let f = fenster, !f.isVisible { unterDasSymbol(f) }   // ein offenes (evtl. verschobenes) Fenster springt nicht
+        // Ein offenes (evtl. verschobenes) Fenster springt nicht, außer es liegt unerreichbar auf dem beiseitegestellten Monitor.
+        if let f = fenster, !f.isVisible || !erlaubteBildschirme().contains(where: { $0.frame.contains(NSPoint(x: f.frame.midX, y: f.frame.midY)) }) {
+            unterDasSymbol(f)
+        }
         fenster?.title = T.fensterTitel
         NSApp.activate()
         fenster?.makeKeyAndOrderFront(nil)
@@ -276,30 +279,48 @@ import TeilerKit
 
     /// Fenster bei jedem Öffnen direkt unter die Menüleiste des Bildschirms setzen, auf dem das Symbol angeklickt wurde,
     /// waagerecht an der Klickstelle (in den sichtbaren Bereich geklemmt). Ohne frischen Klick (Hinweis öffnet das Fenster):
-    /// unter das Symbol selbst; geht beides nicht, bleibt die Lage.
+    /// unter das Symbol selbst. Passt es dort nicht oder geht beides nicht, wählt `Fensterort` einen anderen Bildschirm.
     private func unterDasSymbol(_ f: NSWindow) {
-        func schirm(_ p: NSPoint) -> NSScreen? { NSScreen.screens.first { $0.frame.insetBy(dx: -1, dy: -1).contains(p) } }
+        let schirme = erlaubteBildschirme()
+        func schirm(_ p: NSPoint) -> Int? { schirme.firstIndex { $0.frame.insetBy(dx: -1, dy: -1).contains(p) } }
         var kandidaten: [NSPoint] = []
         if let k = letzterKlick, Date().timeIntervalSince(k.zeit) < 30 { kandidaten.append(k.punkt) }
         if let r = statusItem?.button?.window?.frame { kandidaten.append(NSPoint(x: r.midX, y: r.midY)) }
         // Erster Anker, dessen Bildschirm es noch gibt (ein Bereich kann nach dem Ende verschwunden sein).
-        guard var anker = kandidaten.first(where: { schirm($0) != nil }), var ziel = schirm(anker) else { return }
+        let anker = kandidaten.first { schirm($0) != nil }
         // Volle Höhe aus der gemessenen Inhaltshöhe (das Fenster kann vom letzten Mal noch gekürzt sein).
         let titel = f.frame.height - f.contentRect(forFrameRect: f.frame).height
         let voll = ansicht.inhaltHoehe > 0 ? ansicht.inhaltHoehe + titel : f.frame.height
-        var groesse = NSSize(width: f.frame.width, height: voll)
-        if groesse.height + 12 > ziel.visibleFrame.height,          // zu niedrig (z. B. Bereich des MacBook-Bildschirms):
-           let hoechster = NSScreen.screens.max(by: { $0.visibleFrame.height < $1.visibleFrame.height }) {
-            ziel = hoechster                                         // auf den höchsten Bildschirm, oben mittig
-            anker = NSPoint(x: hoechster.visibleFrame.midX, y: hoechster.visibleFrame.maxY)
-        }
-        let sichtbar = ziel.visibleFrame
+        guard let wahl = Fensterort.waehle(flaechen: schirme.map(\.visibleFrame.size), angeklickt: anker.flatMap(schirm),
+                                           gewuenscht: CGSize(width: Fenster.fensterBreite, height: voll),
+                                           rand: CGSize(width: 16, height: 20)) else { return }
+        let sichtbar = schirme[wahl.stelle].visibleFrame
+        var groesse = NSSize(width: wahl.breite, height: voll)
+        ansicht.hoechsteBreite = wahl.breite
         // Passt es auch dort nicht (MacBook allein, Full-HD im Büro): Inhalt rollt, Fenster endet 20 Punkte über dem Rand.
         ansicht.hoechsteHoehe = sichtbar.height - 20 - titel
         groesse.height = min(groesse.height, sichtbar.height - 20)
-        let x = min(max(anker.x - groesse.width / 2, sichtbar.minX + 8), sichtbar.maxX - groesse.width - 8)
+        let mitte = wahl.amKlick ? anker?.x ?? sichtbar.midX : sichtbar.midX
+        let x = min(max(mitte - groesse.width / 2, sichtbar.minX + 8), sichtbar.maxX - groesse.width - 8)
         let y = max(sichtbar.maxY - groesse.height - 6, sichtbar.minY)
         f.setFrame(NSRect(origin: NSPoint(x: x, y: y), size: groesse), display: false)
+    }
+
+    /// Bei einer Teilung nur Bereiche und ungeteilte Bildschirme: Über dem beiseitegestellten echten Monitor liegt die Bildausgabe, schon
+    /// im Aufbau. Sonst, und wenn keiner übrig bleibt (früh im Aufbau gibt es noch keine Flächen), alle. Verglichen wird in
+    /// CoreGraphics-Koordinaten (y nach unten), wie `rueckfrageflaechen`.
+    private func erlaubteBildschirme() -> [NSScreen] {
+        let alle = NSScreen.screens
+        switch sitzung.zustand {
+        case .startet, .probe, .laeuft: break
+        case .aus, .endet: return alle
+        }
+        let flaechen = sitzung.rueckfrageflaechen.flatMap { $0 }
+        let erlaubt = alle.filter { s in
+            guard let id = (s.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value else { return false }
+            return flaechen.contains(CGDisplayBounds(id).integral)
+        }
+        return erlaubt.isEmpty ? alle : erlaubt
     }
 
     // MARK: Menü-Aktionen
@@ -344,6 +365,8 @@ extension SitzungSteuerung {
     var gewaehlteUUID: String? = "ATTRAPPE-LINKS" { didSet { aenderung?() } }
     static let links212 = Teilform([.init(zwoelftel: 4, bereiche: 2), .init(zwoelftel: 4, bereiche: 1),
                                     .init(zwoelftel: 4, bereiche: 2)])
+    /// Krumme Linien wie im Entwurf „Linien frei ziehen“ (Szene „frei“): 1786 | 1094 breit, Höhen je Spalte anders.
+    static let krumm = Teilform([.init(breite: 7_440, hoehen: [7_200, 4_800]), .init(breite: 4_560, hoehen: [4_600, 7_400])])
     static let drei = Teilform([.init(zwoelftel: 4, bereiche: 1), .init(zwoelftel: 4, bereiche: 1), .init(zwoelftel: 4, bereiche: 1)])
     var formen: [String: Teilform] = ["ATTRAPPE-LINKS": links212] { didSet { aenderung?() } }
     var stufen: [String: Stufe] = [:] { didSet { aenderung?() } }
@@ -398,10 +421,11 @@ extension SitzungSteuerung {
     }
 
     /// Vereinfachte Rechnung: zu klein, wenn ein Bereich schmaler als 640 oder niedriger als 540 (Retina) bzw. 480 Punkte
-    /// würde — Breite = Monitorbreite × Zwölftel / 12, Höhe = Monitorhöhe / Bereiche, mit der Stufe umgerechnet.
+    /// würde; ob die Lage zu den Nachbarn passt, prüft nur die echte Sitzung.
     func pruefe(form: Teilform, stufe: Stufe, uuid: String) -> Aufteilungsfehler? {
         guard form.istGueltig, let m = monitore.first(where: { $0.uuid == uuid }) else { return .zuKlein }
-        return form.spalten.indices.contains { Baukasten.zuKlein(m, form, spalte: $0, stufe) } ? .zuKlein : nil
+        let masse = roheBereichsmasse(monitor: m, form: form, stufe: stufe)
+        return form.spalten.indices.contains { masse.zuKlein(spalte: $0, faktor: m.faktor) } ? .zuKlein : nil
     }
 
     // Alte Einzel-Schnittstelle, abgeleitet aus formen/stufen am gewählten Monitor.
@@ -416,14 +440,6 @@ extension SitzungSteuerung {
     }
     var moeglicheTeilungen: [Teilung] { Teilung.allCases.filter { !moeglicheStufen(form: $0.form, uuid: g).isEmpty } }
     var moeglicheStufen: [Stufe] { moeglicheStufen(form: formen[g] ?? teilung.form, uuid: g) }
-    var bereichsgroessen: [CGSize] {
-        guard let f = formen[g], let m = monitore.first(where: { $0.uuid == g }) else { return [] }
-        var ergebnis: [CGSize] = []
-        for i in f.spalten.indices where !ergebnis.contains(Baukasten.groesse(m, f, spalte: i, stufe)) {
-            ergebnis.append(Baukasten.groesse(m, f, spalte: i, stufe))
-        }
-        return ergebnis
-    }
     var rueckfrageflaechen: [[CGRect]] = []
     var alleBereicheHabenBild: Bool = true
     var bildschirmaufnahmeErlaubt: Bool = true

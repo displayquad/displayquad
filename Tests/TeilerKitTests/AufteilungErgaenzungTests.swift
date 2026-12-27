@@ -44,12 +44,11 @@ final class AufteilungErgaenzungTests: XCTestCase {
         XCTAssertEqual(mehr.bereiche.map(\.rahmen.size), Array(repeating: CGSize(width: 840, height: 546), count: 4))
     }
 
-    /// 4K-Breite (gemessen 05.12.2026): Ein Bereich mit genau 3840 Pixeln Breite wird bei „wie heute“ abgelehnt.
-    func test_4kBreite_wieHeute() {
+    /// 4K-Breite (gemessen 05.12.2026): Zwei Bereiche mit genau 3840 Pixeln Breite weichen bei „wie heute“ um 4 Pixel aus.
+    func test_4kBreite_wieHeute() throws {
         let breit = mon(1, 0, 0, 7680, 2160, haupt: true, faktor: 1)
-        XCTAssertThrowsError(try berechneAufteilung(monitor: breit, teilung: .zwei, andere: [])) {
-            XCTAssertEqual($0 as? Aufteilungsfehler, .stufeNichtMoeglich)
-        }
+        let a = try berechneAufteilung(monitor: breit, teilung: .zwei, andere: [])
+        XCTAssertEqual(a.bereiche.map(\.pixel.width), [3836, 3844])
     }
 
     /// 4K-Breite bei einer anderen Stufe: Der Bereich wird 2 Punkte schmaler (statt 1920 Punkte = 3840 Pixel: 1918 = 3836).

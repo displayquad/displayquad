@@ -10,8 +10,8 @@ public func berechneAufteilung(
     )
 }
 
-/// Die Rechnung „Baukasten“ (plaene/ausbau-freie-aufteilung.md, Teil A): 1–3 Spalten mit Breiten in Zwölfteln, je Spalte
-/// 1–3 gleich hohe Bereiche. Für die fünf Vorlagen liefert sie exakt die Rechnung von vor dem Baukasten (Regressionswache
+/// Die Rechnung „Baukasten“ (plaene/ausbau-freie-aufteilung.md, Teil A): 1–3 Spalten, je Spalte 1–3 Bereiche, Breiten und Höhen
+/// als Anteile (`bereichsmasse`). Für die fünf Vorlagen liefert sie exakt die Rechnung von vor dem Baukasten (Regressionswache
 /// in den Tests, `AlteRechnung.swift`).
 public func berechneAufteilung(
     monitor: Monitor, form: Teilform, stufe: Stufe = .wieHeute, andere: [Monitor],
@@ -25,32 +25,10 @@ public func berechneAufteilung(
 
     let vorher = monitor.rahmen
     let spalten = form.spalten
-    // Spaltenbreite = abgerundet (Monitorbreite × Zwölftel / 12), der Rest punktweise an die ersten Spalten — bei gleichen
-    // Anteilen genau die heutigen Kachelmaße.
-    let kachelbreiten = spaltenmasse(vorher.width, zwoelftel: spalten.map(\.zwoelftel))
-    var breiten = kachelbreiten.map(stufe.punkte)
-    // Höhen: Die Spalte(n) mit den meisten Bereichen bestimmen die Blockhöhe (Summe ihrer einzeln skalierten Zeilen);
-    // Spalten mit weniger Bereichen teilen diese Höhe, Rest an die ersten. Kacheln teilen die Monitorhöhe ebenso.
-    let meiste = spalten.map(\.bereiche).max() ?? 1
-    let zeilenhoehen = kachelmasse(vorher.height, anzahl: meiste).map(stufe.punkte)
-    let blockhoehe = zeilenhoehen.reduce(0, +)
-    let kachelhoehen = spalten.map { kachelmasse(vorher.height, anzahl: $0.bereiche) }
-    let hoehen = spalten.map { $0.bereiche == meiste ? zeilenhoehen : kachelmasse(blockhoehe, anzahl: $0.bereiche) }
-    // Gemessen am 05.12.2026 (M0, macOS 27.2.1): Der Retina-Modus eines gedachten Bildschirms lässt sich unter etwa
-    // 540 Punkten Höhe nicht einschalten (520 nein, 540 ja; die Breite ist unkritisch, 756 × 982 geht).
-    let mindesthoehe: CGFloat = monitor.faktor == 2 ? 540 : 480
-    guard breiten.allSatisfy({ $0 >= 640 }), hoehen.joined().allSatisfy({ $0 >= mindesthoehe }) else {
-        throw Aufteilungsfehler.zuKlein
-    }
-    // Ebenfalls gemessen: Gedachte Bildschirme mit genau 3840 oder 4096 Pixeln Breite werden nicht aktiv (3836 und 3844
-    // gehen). Bei einer Stufe ≠ „wie heute“ wird ein solcher Bereich 2 Punkte schmaler; bei „wie heute“ muss er genau
-    // auf seine Kachel passen — dann ist diese Teilung an diesem Monitor nicht möglich.
-    let pixelJePunkt = CGFloat(monitor.faktor)
-    let gesperrteBreiten: Set<CGFloat> = [3840, 4096]
-    if breiten.contains(where: { gesperrteBreiten.contains($0 * pixelJePunkt) }) {
-        guard stufe != .wieHeute else { throw Aufteilungsfehler.stufeNichtMoeglich }
-        breiten = breiten.map { gesperrteBreiten.contains($0 * pixelJePunkt) ? $0 - 2 : $0 }
-    }
+    let masse = try bereichsmasse(monitor: monitor, form: form, stufe: stufe)
+    let (breiten, hoehen) = (masse.breiten, masse.hoehen)
+    let (kachelbreiten, kachelhoehen) = (masse.kachelbreiten, masse.kachelhoehen)
+    let blockhoehe = hoehen[0].reduce(0, +)      // in jeder Spalte dieselbe
 
     let blockbreite = breiten.reduce(0, +)
     let dw = blockbreite - vorher.width
@@ -153,6 +131,87 @@ public func berechneAufteilung(
         monitor: monitor, form: form, stufe: stufe, bereiche: bereiche,
         block: block, parkRahmen: parkplatz, kanten: kanten, andere: nachbarn, hauptBereich: hauptBereich
     )
+}
+
+// MARK: - Maße der Bereiche
+
+/// Die Maße aller Bereiche einer Teilform an einem Monitor, in Punkten; Spalten links → rechts, Höhen oben → unten.
+public struct Bereichsmasse: Sendable {
+    public let breiten: [CGFloat]            // Bereiche: so groß wirken sie
+    public let hoehen: [[CGFloat]]
+    let kachelbreiten: [CGFloat]             // Kacheln: so viel Platz nehmen sie auf dem Monitor ein
+    let kachelhoehen: [[CGFloat]]
+    /// Ist ein Bereich dieser Spalte schmaler oder niedriger, als ein gedachter Bildschirm sein darf?
+    public func zuKlein(spalte i: Int, faktor: Int) -> Bool {
+        breiten[i] < mindestbreite || hoehen[i].contains { $0 < mindesthoehe(faktor: faktor) }
+    }
+}
+
+let mindestbreite: CGFloat = 640
+
+/// Gemessen am 05.12.2026 (M0, macOS 27.2.1): Der Retina-Modus eines gedachten Bildschirms lässt sich unter etwa 540 Punkten Höhe
+/// nicht einschalten (520 nein, 540 ja; die Breite ist unkritisch, 756 × 982 geht).
+func mindesthoehe(faktor: Int) -> CGFloat { faktor == 2 ? 540 : 480 }
+
+/// Ebenfalls gemessen: Gedachte Bildschirme mit genau 3840 oder 4096 Pixeln Breite werden nicht aktiv (3836 und 3844 gehen).
+private func istSperrbreite(_ punkte: CGFloat, faktor: Int) -> Bool { [3840, 4096].contains(punkte * CGFloat(faktor)) }
+
+/// Die Maße ohne jede Prüfung, für Anzeige und Ziehen.
+/// Höhen: Die Spalten mit den meisten Bereichen bestimmen bei gleichen Zeilen die Blockhöhe (Summe ihrer einzeln skalierten Zeilen);
+/// Spalten mit anderen Höhen teilen genau diese Höhe nach ihren Anteilen.
+public func roheBereichsmasse(monitor: Monitor, form: Teilform, stufe: Stufe) -> Bereichsmasse {
+    let rahmen = monitor.rahmen, spalten = form.spalten
+    var kachelbreiten = verteilt(rahmen.width, spalten.map(\.breite))
+    let breiten: [CGFloat]
+    if stufe == .wieHeute {
+        // Hier muss der Bereich genau auf seine Kachel passen: Eine Sperrbreite gibt 4 Pixel an die nächste Spalte ab, die letzte an
+        // die vorige. Eine einzelne Spalte kann nicht ausweichen (`bereichsmasse` meldet sie).
+        let vierPixel: CGFloat = monitor.faktor == 1 ? 4 : 2
+        if kachelbreiten.count > 1 {
+            for i in kachelbreiten.indices where istSperrbreite(kachelbreiten[i], faktor: monitor.faktor) {
+                kachelbreiten[i] -= vierPixel
+                kachelbreiten[i + 1 < kachelbreiten.count ? i + 1 : i - 1] += vierPixel
+            }
+        }
+        breiten = kachelbreiten
+    } else {
+        breiten = kachelbreiten.map(stufe.punkte).map { istSperrbreite($0, faktor: monitor.faktor) ? $0 - 2 : $0 }
+    }
+    let gleicheZeilen = Teilform.gleich(spalten.map(\.bereiche).max() ?? 1)
+    let zeilen = verteilt(rahmen.height, gleicheZeilen).map(stufe.punkte), blockhoehe = zeilen.reduce(0, +)
+    return Bereichsmasse(
+        breiten: breiten, hoehen: spalten.map { $0.hoehen == gleicheZeilen ? zeilen : verteilt(blockhoehe, $0.hoehen) },
+        kachelbreiten: kachelbreiten, kachelhoehen: spalten.map { verteilt(rahmen.height, $0.hoehen) }
+    )
+}
+
+/// Die Maße mit Prüfung: `zuKlein` unter der Mindestgröße, `stufeNichtMoeglich` bei einer Sperrbreite, die nicht ausweichen kann.
+func bereichsmasse(monitor: Monitor, form: Teilform, stufe: Stufe) throws -> Bereichsmasse {
+    let masse = roheBereichsmasse(monitor: monitor, form: form, stufe: stufe)
+    guard !form.spalten.indices.contains(where: { masse.zuKlein(spalte: $0, faktor: monitor.faktor) }) else {
+        throw Aufteilungsfehler.zuKlein
+    }
+    guard !masse.breiten.contains(where: { istSperrbreite($0, faktor: monitor.faktor) }) else {
+        throw Aufteilungsfehler.stufeNichtMoeglich
+    }
+    return masse
+}
+
+/// Teilt `gesamt` Punkte nach Anteilen in ganze Punkte. Glatte Zwölftel wie in Fassung 1.0: abgerundet, der Rest punktweise an die
+/// ersten. Ist ein Anteil krumm, rundet jede Linie für sich; so schiebt keine eine andere.
+private func verteilt(_ gesamt: CGFloat, _ anteile: [Int]) -> [CGFloat] {
+    let g = Int(gesamt), n = Teilform.ganz
+    if anteile.allSatisfy({ $0 % 1000 == 0 }) {
+        let teile = anteile.map { g * $0 / n }, rest = g - teile.reduce(0, +)
+        return teile.enumerated().map { CGFloat($0.offset < rest ? $0.element + 1 : $0.element) }
+    }
+    var summe = 0, vorige = 0
+    return anteile.map { anteil in
+        summe += anteil
+        let linie = (2 * g * summe + n) / (2 * n)      // kaufmännisch gerundet
+        defer { vorige = linie }
+        return CGFloat(linie - vorige)
+    }
 }
 
 extension Teilform {
@@ -590,19 +649,6 @@ public func abraeumLage(rueckweg: [Halterplan.Lage], gedachte: [(id: UInt32, gro
         x += gedacht.groesse.width
     }
     return lage
-}
-
-/// Spaltenbreiten aus Zwölfteln: abgerundet (gesamt × Zwölftel / 12), der Rest punktweise an die ersten Spalten.
-private func spaltenmasse(_ gesamt: CGFloat, zwoelftel: [Int]) -> [CGFloat] {
-    let basis = zwoelftel.map { (gesamt * CGFloat($0) / 12).rounded(.down) }
-    let rest = gesamt - basis.reduce(0, +)
-    return basis.enumerated().map { CGFloat($0.offset) < rest ? $0.element + 1 : $0.element }
-}
-
-private func kachelmasse(_ gesamt: CGFloat, anzahl: Int) -> [CGFloat] {
-    let basis = (gesamt / CGFloat(anzahl)).rounded(.down)
-    let rest = gesamt - basis * CGFloat(anzahl)
-    return (0..<anzahl).map { CGFloat($0) < rest ? basis + 1 : basis }
 }
 
 private func ankerAmMaximum(

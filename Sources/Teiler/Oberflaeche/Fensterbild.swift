@@ -1,8 +1,9 @@
 // Fensterbild.swift — Abnahmebild des Fensters mit der Attrappe (nur Debug-Bauart), ohne Sitzung, ohne Menüleiste:
-//   Teiler --fensterbild <png> de|en [--dunkel] [--szene start|baukasten|zuklein|laeuft|grund|plaetze|ueberschreiben|menue|klein|abschnitt2|abbau|macbook]
+//   Teiler --fensterbild <png> de|en [--dunkel] [--szene start|baukasten|zuklein|laeuft|grund|plaetze|ueberschreiben|menue|klein|schmal|abschnitt2|abbau|macbook|frei]
 //                               [--ohne-aufnahme] [--ohne-kurzbefehl]
 // Alle Szenen zeigen Abschnitt 1 (höchstens ein Monitor geteilt); „abschnitt2“ zwei geteilte Monitore wie Entwurf 2b; „macbook“ dazu der MacBook-Bildschirm;
-// „grund“ das Fenster mit rotem Grund-Kasten oben rechts (Hinweis nach „Teilung beendet: Bildschirme wurden geändert“); „klein“ das Fenster mit Höchsthöhe 900 (rollt). „menue“ zeigt die Menüzeilen der Speicherplätze (dieselben Zeilenbilder und Titel wie im echten Menü) in Menü-Optik.
+// „frei“ krumme Linien, die senkrechte gerade gezogen (Schalter auf „Frei“); alle anderen Szenen stehen auf „Raster“, ohne die gespeicherte Einstellung zu lesen;
+// „grund“ das Fenster mit rotem Grund-Kasten oben rechts (Hinweis nach „Teilung beendet: Bildschirme wurden geändert“); „klein“ das Fenster mit Höchsthöhe 700 (rollt), „schmal“ mit Höchstbreite 837 (Bereich 853 × 1440, rollt waagerecht). „menue“ zeigt die Menüzeilen der Speicherplätze (dieselben Zeilenbilder und Titel wie im echten Menü) in Menü-Optik.
 // „abbau“ zeigt statt des Fensters das Hinweisfenster beim Abbau.
 // Das Fenster wird unsichtbar aufgebaut, in die PNG-Datei gezeichnet (doppelte Auflösung), dann endet das Programm.
 // Rührt keinen Bildschirm an; die Spracheinstellung wird danach wieder auf den alten Stand gesetzt.
@@ -12,7 +13,7 @@ import SwiftUI
 import TeilerKit
 
 enum Fensterbild {
-    static let szenen = ["start", "baukasten", "zuklein", "laeuft", "grund", "plaetze", "ueberschreiben", "menue", "klein", "abschnitt2", "abbau", "macbook"]
+    static let szenen = ["start", "baukasten", "zuklein", "laeuft", "grund", "plaetze", "ueberschreiben", "menue", "klein", "schmal", "abschnitt2", "abbau", "macbook", "frei"]
 
     /// Liefert den Ausgangscode: 0 = Bild geschrieben, 1 = Schreiben ging nicht, 2 = falsche Argumente.
     @MainActor static func ausfuehren(_ argumente: [String]) -> Int32 {
@@ -44,7 +45,7 @@ enum Fensterbild {
         _ = NSApplication.shared
         let aussehen = NSAppearance(named: dunkel ? .darkAqua : .aqua)
         NSApp.appearance = aussehen
-        let att = AttrappenSitzung(abschnitt2: szene == "abschnitt2" || szene == "macbook")
+        let att = AttrappenSitzung(abschnitt2: ["abschnitt2", "macbook", "frei"].contains(szene))
         att.kurzbefehlDa = !ohneKurzbefehl
         att.bildschirmaufnahmeErlaubt = !ohneAufnahme
         switch szene {
@@ -56,6 +57,8 @@ enum Fensterbild {
         case "macbook":                                  // Empfehlung unter dem MacBook-Bildschirm (Akte 047)
             att.formen["ATTRAPPE-MACBOOK"] = Teilung.zwei.form
             att.gewaehlteUUID = "ATTRAPPE-MACBOOK"
+        case "frei":
+            att.formen["ATTRAPPE-LINKS"] = AttrappenSitzung.krumm
         case "laeuft", "menue":                          // menue: Teilung läuft → ✓ am laufenden Platz, „Teilung beenden“ aktiv
             att.zustand = .laeuft
         case "grund":                                    // nach dem Zuklappen: Teilung beendet (Bildschirme geändert), Grund oben rot
@@ -64,8 +67,10 @@ enum Fensterbild {
         }
         let frage = szene == "ueberschreiben" ? PlatzFrage(art: .ueberschreiben, platz: 1) : nil
         let ansicht = Ansicht(sitzung: att)
-        if szene == "klein" { ansicht.hoechsteHoehe = 900 }
-        let fenster = Fenster(ansicht: ansicht, teilenGeklickt: {}, vorschauFrage: frage)
+        if szene == "klein" { ansicht.hoechsteHoehe = 700 }
+        if szene == "schmal" { ansicht.hoechsteBreite = 837 }
+        let linien = szene == "frei" ? Linienvorschau(frei: true, auswahl: .senkrecht(0), gezogen: true) : Linienvorschau()
+        let fenster = Fenster(ansicht: ansicht, teilenGeklickt: {}, vorschauFrage: frage, vorschauLinien: linien)
         let abbau = Warteverlauf(art: .abbau, vorlauf: [], schritte: [.bereicheSchliessen, .macOrdnet, .fensterZurueck],
                                  aktuell: 1)
         let inhalt: AnyView = szene == "menue" ? AnyView(menueVorschau(att, dunkel: dunkel))

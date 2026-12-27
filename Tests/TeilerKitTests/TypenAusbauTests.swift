@@ -24,7 +24,7 @@ final class TypenAusbauTests: XCTestCase {
         XCTAssertTrue(Teilform([s(12, 2)]).istGueltig)                        // eine Spalte, zwei übereinander
         XCTAssertFalse(Teilform([s(12, 1)]).istGueltig)                       // ungeteilt ist keine Teilform
         XCTAssertFalse(Teilform([]).istGueltig)
-        XCTAssertFalse(Teilform([s(2, 1), s(10, 1)]).istGueltig)              // schmaler als ¼
+        XCTAssertTrue(Teilform([s(2, 1), s(10, 1)]).istGueltig)               // schmaler als ¼: die Mindestgröße prüft die Rechnung
         XCTAssertFalse(Teilform([s(6, 1), s(5, 1)]).istGueltig)               // Summe ≠ 12
         XCTAssertFalse(Teilform([s(6, 4), s(6, 1)]).istGueltig)               // mehr als 3 übereinander
         XCTAssertFalse(Teilform([s(3, 1), s(3, 1), s(3, 1), s(3, 1)]).istGueltig)   // mehr als 3 Spalten

@@ -15,8 +15,8 @@ DMG="$ORDNER/build/DisplayQuad.dmg"
 KURZBEFEHL="$ORDNER/Ressourcen/DisplayQuad.shortcut"
 ZERT="Teiler Entwicklung"
 KENNUNG="com.displayquad.app"
-VERSION="1.0"
-BAUNUMMER="1"
+VERSION="1.1"
+BAUNUMMER="2"
 # Steht nur hier, nicht in Package.swift: Die Zeile dort bestimmt auch, wie macOS Fenster und Knöpfe der App zeichnet.
 MINDESTVERSION="27.0"
 

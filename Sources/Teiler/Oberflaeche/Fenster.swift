@@ -1,5 +1,5 @@
 // Fenster.swift — das Fenster „Bildschirm teilen“ nach Entwurf 2b „Baukasten“ (outputs/entwuerfe/aufteilung/2b-baukasten.html):
-// großes Bild mit Breiten-Griffen, Monitorliste mit Mini-Bildern, Spalten 1–3 mit „− n +“, Stufe je Monitor, Zähler,
+// großes Bild mit ziehbaren Linien (Raster oder frei), Monitorliste mit Mini-Bildern, Spalten 1–3 mit „− n +“, Stufe je Monitor, Zähler,
 // „n Bereiche teilen“. Bauteile und Rechnung: `Baukasten.swift`. Spricht nur über `SitzungSteuerung` (formen, stufen,
 // pruefe); gezeichnet wird bei jedem Aufruf von `sitzung.aenderung` neu (über `Ansicht`).
 import AppKit
@@ -14,6 +14,8 @@ import TeilerKit
     @Published private(set) var stand = 0
     /// Höchste Inhaltshöhe des Fensters (setzt `AppSteuerung` vor dem Zeigen nach dem Bildschirm); darüber wird gescrollt.
     @Published var hoechsteHoehe: CGFloat = .infinity
+    /// Ebenso die Breite; ist sie kleiner als `Fenster.fensterBreite`, rollt der Inhalt auch waagerecht.
+    @Published var hoechsteBreite: CGFloat = .infinity
     /// Gemessene volle Inhaltshöhe (schreibt das Fenster) — damit die Platzierung die Höhe vorab kennt.
     var inhaltHoehe: CGFloat = 0
     init(sitzung: SitzungSteuerung) { self.sitzung = sitzung }
@@ -87,30 +89,42 @@ struct Fenster: View {
     var spracheGewechselt: () -> Void = {}
 
     @State private var hover: Int?          // Spalte unter dem Zeiger (Stapel-Zelle) → im großen Bild umrandet
-    @State private var ziehen: Int?         // Breiten-Griff, der gerade gezogen wird
+    @State private var linienFrei: Bool     // Schalter „Raster | Frei“
+    @State private var auswahl: Linie?      // zuletzt angefasste Linie, für die Pfeiltasten
+    @State private var griff: Griff?        // Linie unter der gedrückten Maus, samt Zwischenstand
+    @FocusState private var bildFokus: Bool
     @State private var frage: PlatzFrage?   // offene Rückfrage an einem Speicherplatz (Überschreiben / Löschen)
     @State private var hoverPlatz: Int?
     @State private var inhaltHoehe: CGFloat = 0
     @State private var beimEnde = FensterBeimEnde.aktuell   // Schalter „Beim Beenden kommen die Fenster“
     @Environment(\.colorScheme) private var schema
 
-    /// `vorschauFrage`: nur für Fensterbilder — Rückfrage schon offen.
+    static let linienFreiSchluessel = "linienFrei"      // UserDefaults; fehlt der Wert, gilt Raster
+    private let vorschauLinien: Linienvorschau?
+
+    /// `vorschauFrage`, `vorschauLinien`: nur für Fensterbilder — Rückfrage schon offen, Schalter und Linie vorgegeben.
     init(ansicht: Ansicht, teilenGeklickt: @escaping () -> Void, spracheGewechselt: @escaping () -> Void = {},
-         vorschauFrage: PlatzFrage? = nil) {
+         vorschauFrage: PlatzFrage? = nil, vorschauLinien: Linienvorschau? = nil) {
         self.ansicht = ansicht
         self.teilenGeklickt = teilenGeklickt
         self.spracheGewechselt = spracheGewechselt
+        self.vorschauLinien = vorschauLinien
         _frage = State(initialValue: vorschauFrage)
+        _linienFrei = State(initialValue: vorschauLinien?.frei ?? UserDefaults.standard.bool(forKey: Self.linienFreiSchluessel))
+        _auswahl = State(initialValue: vorschauLinien?.auswahl)
     }
 
     private var s: SitzungSteuerung { ansicht.sitzung }
-    private var frei: Bool { s.zustand == .aus }          // Wahl nur, solange keine Teilung läuft
+    private var bedienbar: Bool { s.zustand == .aus }     // Wahl nur, solange keine Teilung läuft
     private var gewaehlt: Monitor? { s.monitore.first { $0.uuid == s.gewaehlteUUID } ?? s.monitore.first }
     private var toene: Toene { Toene(schema) }
 
     // MARK: Zustand je Monitor (aus der Sitzung)
 
-    private func form(_ m: Monitor) -> Teilform? { s.formen[m.uuid] }
+    private func form(_ m: Monitor) -> Teilform? {
+        if let g = griff, g.uuid == m.uuid, let zug = g.zug { return zug }
+        return s.formen[m.uuid]
+    }
     private func stufe(_ m: Monitor) -> Stufe { s.stufen[m.uuid] ?? .wieHeute }
     private func fehler(_ m: Monitor) -> Aufteilungsfehler? {
         form(m).flatMap { s.pruefe(form: $0, stufe: stufe(m), uuid: m.uuid) }
@@ -123,22 +137,29 @@ struct Fenster: View {
     /// Spalte nach der einfachen Regel zu klein ist, gelten alle Spalten als betroffen.
     private func roteSpalten(_ m: Monitor) -> Set<Int> {
         guard let f = form(m), fehler(m) == .zuKlein else { return [] }
-        let lokal = Set(f.spalten.indices.filter { Baukasten.zuKlein(m, f, spalte: $0, stufe(m)) })
+        let masse = roheBereichsmasse(monitor: m, form: f, stufe: stufe(m))
+        let lokal = Set(f.spalten.indices.filter { masse.zuKlein(spalte: $0, faktor: m.faktor) })
         return lokal.isEmpty ? Set(f.spalten.indices) : lokal
     }
     private var kannTeilen: Bool {
-        frei && summe > 0 && summe <= Teilform.hoechstensGesamt && s.monitore.allSatisfy { fehler($0) == nil }
+        bedienbar && summe > 0 && summe <= Teilform.hoechstensGesamt && s.monitore.allSatisfy { fehler($0) == nil }
     }
 
     // MARK: Ändern
 
+    /// Neue Form aus den Knöpfen: Die Auswahl einer Linie endet, die Stufe passt sich an.
     private func setzeForm(_ f: Teilform?, _ m: Monitor) {
+        zugBeenden()
+        merkeForm(f, m)
+        if let f { stufeAnpassen(f, m) }
+    }
+
+    private func merkeForm(_ f: Teilform?, _ m: Monitor) {
         // Nur EIN Monitor geteilt (Abschnitt 1): wer einen Monitor teilt, macht die anderen ungeteilt. „Ungeteilt“ betrifft
         // nur den eigenen Eintrag.
         var neu = s.mehrereMonitore || f == nil ? s.formen : s.formen.filter { $0.key == m.uuid }
         neu[m.uuid] = f
         s.formen = neu
-        if let f { stufeAnpassen(f, m) }
         ansicht.neuZeichnen()
     }
 
@@ -158,63 +179,162 @@ struct Fenster: View {
         ansicht.neuZeichnen()
     }
 
-    /// Inhalt in einer senkrechten Rolle: so hoch wie der Inhalt, höchstens `ansicht.hoechsteHoehe` (kleiner Bildschirm).
+    // MARK: Linien ziehen
+
+    private struct Griff {
+        let uuid: String            // Monitor, an dem angefasst wurde
+        let linie: Linie
+        let start: CGPoint
+        let versatz: Double         // Abstand der Maus vom wirklichen Ort der Linie (Anteil), damit sie beim Anfassen nicht springt
+        let form: Teilform          // Form beim Anfassen; jeder Schritt rechnet von ihr aus
+        var zug: Teilform?          // Zwischenstand; nil = noch nicht gezogen. In die Einstellungen kommt er erst beim Loslassen.
+    }
+    /// Ändert sich hier etwas, enden Zug und Auswahl.
+    private struct Lage: Equatable {
+        let bedienbar: Bool
+        let gewaehlt: String?
+        let uuids: [String]
+        let rahmen: [CGRect]
+    }
+    private var lage: Lage {
+        Lage(bedienbar: bedienbar, gewaehlt: gewaehlt?.uuid, uuids: s.monitore.map(\.uuid), rahmen: s.monitore.map(\.rahmen))
+    }
+    private var gezogen: Linie? { vorschauLinien?.gezogen == true ? auswahl : griff?.linie }
+
+    /// Anteil (0…1) der Mausstelle entlang der Richtung, in der die Linie wandert.
+    private func anteil(_ p: CGPoint, _ l: Linie, _ innen: CGRect) -> Double {
+        if case .senkrecht = l { (p.x - innen.minX) / innen.width } else { (p.y - innen.minY) / innen.height }
+    }
+
+    /// Jede Bewegung der gedrückten Maus. Drücken (Verschiebung 0) fasst die Linie an; ein abgebrochener Zug bleibt danach liegen.
+    private func ziehen(_ l: Linie, _ w: DragGesture.Value, _ innen: CGRect) {
+        if w.translation == .zero, griff?.linie != l || griff?.start != w.startLocation {
+            guard bedienbar, let m = gewaehlt, let f = s.formen[m.uuid],
+                  let ort = Linienzug(monitor: m, stufe: stufe(m)).ort(f, l) else { return }
+            let laenge = if case .senkrecht = l { m.rahmen.width } else { m.rahmen.height }
+            griff = Griff(uuid: m.uuid, linie: l, start: w.startLocation,
+                          versatz: anteil(w.startLocation, l, innen) - Double(ort) / laenge, form: f)
+            auswahl = l
+            bildFokus = true
+        } else if let neu = gezogeneForm(l, w, innen), neu != griff?.zug {
+            griff?.zug = neu
+        }
+    }
+
+    /// Die Form an dieser Mausstelle; nil = es wird (noch) nicht gezogen. Es zählt nur der Weg in der Richtung der Linie, und erst ab
+    /// 3 Bildpunkten: Anfassen verschiebt nie. Danach gilt jede Stelle, genau am Anfang wieder die Form beim Anfassen.
+    private func gezogeneForm(_ l: Linie, _ w: DragGesture.Value, _ innen: CGRect) -> Teilform? {
+        guard bedienbar, let g = griff, g.linie == l, let m = gewaehlt, m.uuid == g.uuid else { return nil }
+        let weg = if case .senkrecht = l { w.translation.width } else { w.translation.height }
+        guard g.zug != nil || abs(weg) >= 3 else { return nil }
+        if weg == 0 { return g.form }
+        let rechnung = Linienzug(monitor: m, stufe: stufe(m)), ziel = anteil(w.location, l, innen) - g.versatz
+        return linienFrei ? rechnung.frei(g.form, l, nach: ziel, fang: 5 / innen.height) : rechnung.raster(g.form, l, nach: ziel)
+    }
+
+    /// Speichert einmal, und nur eine geänderte Form. Die Stufe bleibt.
+    private func loslassen(_ l: Linie, _ w: DragGesture.Value, _ innen: CGRect) {
+        let fertig = gezogeneForm(l, w, innen)
+        griff = nil
+        if let fertig, let m = gewaehlt, fertig != s.formen[m.uuid] { merkeForm(fertig, m) }
+    }
+
+    private func zugBeenden() { (griff, auswahl) = (nil, nil) }
+
+    /// Pfeiltasten an der gewählten Linie: frei um 1 Punkt (⇧ um 10), im Raster zum nächsten Rastpunkt.
+    private func taste(_ t: KeyPress) -> KeyPress.Result {
+        guard bedienbar, let m = gewaehlt, let f = form(m), let l = auswahl, f.lage(l) != nil else { return .ignored }
+        guard griff == nil else { return .handled }         // beim Ziehen ruhen die Tasten, auch die Rolle bleibt stehen
+        let richtung: Int
+        switch (l, t.key) {
+        case (.senkrecht, .leftArrow), (.waagerecht, .upArrow): richtung = -1
+        case (.senkrecht, .rightArrow), (.waagerecht, .downArrow): richtung = 1
+        default: return .ignored
+        }
+        let rechnung = Linienzug(monitor: m, stufe: stufe(m))
+        // Pfeile tragen immer Zusatzkennungen: nie `modifiers` als Ganzes vergleichen.
+        let neu = linienFrei ? rechnung.schritt(f, l, richtung * (t.modifiers.contains(.shift) ? 10 : 1))
+                             : rechnung.rasterschritt(f, l, richtung)
+        if neu != f { merkeForm(neu, m) }
+        return .handled
+    }
+
+    /// Inhalt in einer Rolle: so hoch wie der Inhalt, höchstens `ansicht.hoechsteHoehe` (kleiner Bildschirm); waagerecht nur, wenn
+    /// der Bildschirm schmaler ist als das Fenster.
     var body: some View {
-        ScrollView(.vertical) {
+        ScrollView(ansicht.hoechsteBreite < Self.fensterBreite ? [.vertical, .horizontal] : .vertical) {
             inhalt
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
                     inhaltHoehe = h
                     ansicht.inhaltHoehe = h
                 }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(width: Self.fensterBreite, height: min(inhaltHoehe > 0 ? inhaltHoehe : 800, ansicht.hoechsteHoehe))
+        .scrollBounceBehavior(.basedOnSize, axes: [.vertical, .horizontal])
+        .frame(width: min(Self.fensterBreite, ansicht.hoechsteBreite), height: min(inhaltHoehe > 0 ? inhaltHoehe : 800, ansicht.hoechsteHoehe))
     }
 
-    /// Zwei Spalten zu je 340 pt (308 Inhalt + 2 × 16 Rand; `stapel` rechnet fest mit 308), dazwischen 32 + 32 pt Luft.
-    static let spaltenInhalt: CGFloat = 308
-    static let fensterBreite: CGFloat = 712
+    /// Links Bild und Aufteilung, rechts der Rest: 16 Rand + 480 + 64 Luft + 308 + 16 Rand.
+    static let linkeBreite: CGFloat = 480
+    static let rechteBreite: CGFloat = 308
+    static let fensterBreite: CGFloat = 884
 
     /// Links: Bild und Aufteilung. Rechts: Grund (nur mit Hinweis), Stufen, Speicherplätze, großer Knopf. Fuß unter beiden.
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack { Spacer(); fahnen }.frame(height: 20)
+            HStack(spacing: 9) { linienwahl; Spacer(); fahnen }.frame(height: 24)
             HStack(alignment: .top, spacing: 64) {
-                linkeSpalte.frame(width: Self.spaltenInhalt, alignment: .topLeading)
-                rechteSpalte.frame(width: Self.spaltenInhalt, alignment: .topLeading)
+                linkeSpalte.frame(width: Self.linkeBreite, alignment: .topLeading)
+                rechteSpalte.frame(width: Self.rechteBreite, alignment: .topLeading)
             }
-            fuss
+            Fuss(ansicht: ansicht)
         }
         .font(.system(size: 13))
         .monospacedDigit()
         .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 12)
         .frame(width: Self.fensterBreite)
         .id(Sprache.aktuell)          // Sprachwechsel baut die Ansicht neu auf (ansicht.neuZeichnen())
+        .onChange(of: lage) { zugBeenden() }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { n in
+            // Das Fenster wird nur versteckt und behält seinen Zustand: Beim nächsten Öffnen ist keine Linie mehr gewählt.
+            if (n.object as? NSWindow)?.contentViewController is NSHostingController<Fenster> { zugBeenden() }
+        }
+    }
+
+    /// „Linien ziehen: Raster | Frei“ und was der Schalter gerade bedeutet.
+    @ViewBuilder private var linienwahl: some View {
+        Text(T.linienZiehen)
+        LinienSchalter(frei: linienFrei) { neu in
+            linienFrei = neu
+            UserDefaults.standard.set(neu, forKey: Self.linienFreiSchluessel)
+        }
+        .disabled(!bedienbar)
+        Text(linienFrei ? T.jedeStelle : T.rastetEin).font(.system(size: 11.5)).foregroundStyle(.secondary)
     }
 
     private var linkeSpalte: some View {
         let m = gewaehlt
         return VStack(alignment: .leading, spacing: 0) {
             BuehnenBild(monitor: m, form: m.flatMap(form), stufe: m.map(stufe) ?? .wieHeute,
-                        rot: m.map(roteSpalten) ?? [], hervorgehoben: hover, griffeAktiv: frei, ziehen: $ziehen,
-                        grenzeSetzen: { j, z in
-                            if let m, let f = form(m) { setzeForm(Baukasten.mitGrenze(f, griff: j, zwoelftel: z), m) }
-                        })
-                .padding(.top, 2)
+                        rot: m.map(roteSpalten) ?? [], hervorgehoben: hover, griffeAktiv: bedienbar, raster: !linienFrei,
+                        auswahl: auswahl, gezogen: gezogen, ziehen: ziehen, loslassen: loslassen)
+                .focusable(bedienbar)
+                .focused($bildFokus)
+                .focusEffectDisabled()
+                .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: [.down, .repeat], action: taste)
             unterschrift(m).padding(.top, 4)
 
             kopf(T.welcheMonitore, rechts: T.vonInsgesamt(summe), rot: summe > Teilform.hoechstensGesamt)
             VStack(spacing: 0) {
                 ForEach(Monitornamen.zeilen(s.monitore)) { monitorZeile($0) }
             }
-            .disabled(!frei)
+            .disabled(!bedienbar)
             // Akte 047: nur eine Empfehlung. Der eingebaute Bildschirm steht zuletzt in der Liste, der Satz also direkt darunter.
             if s.monitore.count > 1, s.monitore.contains(where: { $0.istEingebaut && form($0) != nil }) {
                 Text(T.macbookBesserNicht).font(.system(size: 11.5)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             }
 
-            if let m { baukasten(m).disabled(!frei) }
+            if let m { baukasten(m).disabled(!bedienbar) }
         }
     }
 
@@ -224,13 +344,13 @@ struct Fenster: View {
             grundKasten
 
             kopf(T.wieVielPasst)
-            stufenReihe(m).disabled(!frei)
+            stufenReihe(m).disabled(!bedienbar)
 
             speicherteil                       // auch während einer Teilung bedienbar
 
             // Während einer Teilung wird der große Knopf zu „Teilung beenden“ (sein Wunsch 09.12.).
             Group {
-                if frei {
+                if bedienbar {
                     Button(summe > 0 ? T.bereicheTeilen(summe) : T.teilen) {
                         s.teilen()
                         if s.zustand != .aus { teilenGeklickt() }   // startet nichts, bleibt das Fenster mit dem Grund stehen
@@ -248,7 +368,7 @@ struct Fenster: View {
             .buttonStyle(TeilenKnopf())
             .padding(.top, 14)
 
-            if !frei {
+            if !bedienbar {
                 Text(T.teilungLaeuft).font(.system(size: 11.5)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             }
@@ -303,6 +423,7 @@ struct Fenster: View {
     private func fahne(_ symbol: String, _ ziel: Sprache) -> some View {
         Button {
             Sprache.aktuell = ziel
+            zugBeenden()            // die neu aufgebaute Ansicht hat den Tastatur-Fokus nicht mehr
             ansicht.neuZeichnen()
             spracheGewechselt()
         } label: {
@@ -324,14 +445,14 @@ struct Fenster: View {
         .padding(.top, 14).padding(.bottom, 6)
     }
 
-    /// Unter dem Bild: „Die Bereiche wirken wie …“ (Größen fett), ungeteilt der Hinweis, unmöglich der Grund in Rot.
+    /// Unter dem Bild steht immer nur ein Satz, der wichtigste: unmöglich (rot), Linie fest, Pfeiltasten, sonst die Zahlen.
     @ViewBuilder private func unterschrift(_ m: Monitor?) -> some View {
         Group {
             if let m, let f = form(m) {
                 if let fe = fehler(m) {
                     Text(T.aufteilungsfehler(fe)).foregroundStyle(Color.warnrot)
                 } else {
-                    Text(groessenText(m, f))
+                    Text(liniensatz(m, f)).foregroundStyle(.secondary)
                 }
             } else {
                 Text(T.nichtGeteilt).foregroundStyle(.secondary)
@@ -340,28 +461,15 @@ struct Fenster: View {
         .font(.system(size: 12))
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, minHeight: 16)
+        .frame(maxWidth: .infinity, minHeight: 17)
     }
 
-    private func groessenText(_ m: Monitor, _ f: Teilform) -> AttributedString {
-        var texte: [String] = []
-        for i in f.spalten.indices {
-            let g = Baukasten.groesse(m, f, spalte: i, stufe(m))
-            let t = T.groesse(Int(g.width), Int(g.height))
-            if !texte.contains(t) { texte.append(t) }
-        }
-        func leise(_ t: String) -> AttributedString {
-            var a = AttributedString(t); a.foregroundColor = .secondary; return a
-        }
-        var ergebnis = leise(texte.count == 1 ? T.jederBereichWirkt : T.dieBereicheWirken)
-        for (i, t) in texte.enumerated() {
-            if i > 0 { ergebnis += leise(" · ") }
-            var fett = AttributedString(t)
-            fett.font = .system(size: 12, weight: .medium)
-            fett.foregroundColor = .primary
-            ergebnis += fett
-        }
-        return ergebnis + leise(".")
+    private func liniensatz(_ m: Monitor, _ f: Teilform) -> String {
+        guard let l = auswahl, f.lage(l) != nil else { return T.zahlenZeigen }
+        let rechnung = Linienzug(monitor: m, stufe: stufe(m))
+        if !rechnung.beweglich(f, l, raster: false) { return T.linieFest }
+        if linienFrei { return T.pfeiltasten }
+        return rechnung.beweglich(f, l, raster: true) ? T.zahlenZeigen : T.imRasterFest
     }
 
     private func monitorZeile(_ z: MonitorZeile) -> some View {
@@ -393,22 +501,22 @@ struct Fenster: View {
 
     @ViewBuilder private func baukasten(_ m: Monitor) -> some View {
         let f = form(m), k = f?.spalten.count ?? 0
-        kopf(T.wieAufteilen, rechts: k >= 2 && frei ? T.breiteGriff : nil)
+        kopf(T.wieAufteilen, rechts: (f?.anzahl ?? 0) >= 2 && bedienbar ? T.linienHinweis : nil)
         HStack {
             Text(T.spaltenNebeneinander).foregroundStyle(.secondary)
             Spacer(minLength: 8)
             if let f, k >= 2, !Baukasten.istGleichBreit(f) {
                 Button(T.gleichBreit) {
                     var neu = f
-                    for (i, z) in Baukasten.gleichBreit(k).enumerated() { neu.spalten[i].zwoelftel = z }
+                    for (i, b) in Teilform.gleich(k).enumerated() { neu.spalten[i].breite = b }
                     setzeForm(neu, m)
                 }
                 .buttonStyle(KleinKnopf())
             }
         }
         .font(.system(size: 11.5))
-        .frame(minHeight: 20)
-        .padding(.top, 2).padding(.bottom, 5)
+        .frame(height: 24)
+        .padding(.bottom, 4)
         HStack(spacing: 6) {
             ForEach(0...3, id: \.self) { n in
                 Button {
@@ -429,10 +537,18 @@ struct Fenster: View {
                 Text(T.bereicheUebereinander).foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 Text(T.vonAufMonitor(f.anzahl)).foregroundStyle(voll ? Color.warnrot : .secondary)
+                if !Baukasten.istGleichHoch(f) {
+                    Button(T.gleichHoch) {
+                        var neu = f
+                        for i in neu.spalten.indices { neu.spalten[i].hoehen = Teilform.gleich(neu.spalten[i].bereiche) }
+                        setzeForm(neu, m)
+                    }
+                    .buttonStyle(KleinKnopf())
+                }
             }
             .font(.system(size: 11.5))
-            .frame(minHeight: 20)
-            .padding(.top, 10).padding(.bottom, 5)
+            .frame(height: 24)
+            .padding(.top, 10).padding(.bottom, 4)
             stapel(m, f)
         }
         Text(warnung(m) ?? "")
@@ -442,9 +558,9 @@ struct Fenster: View {
             .padding(.top, 5)
     }
 
-    /// Zeile „− n +“ je Spalte; die Zellen sind so breit wie ihre Spalte.
+    /// Zeile „− n +“ je Spalte.
     private func stapel(_ m: Monitor, _ f: Teilform) -> some View {
-        let k = f.spalten.count, platz = 308 - 6 * CGFloat(k - 1)
+        let k = f.spalten.count, breiten = Baukasten.zellbreiten(f, platz: Self.linkeBreite - 6 * CGFloat(k - 1))
         let rot = roteSpalten(m), unten = k == 1 ? 2 : 1
         let monVoll = f.anzahl >= Teilform.hoechstensJeMonitor
         let gesamtVoll = andere(m) + f.anzahl >= Teilform.hoechstensGesamt
@@ -469,7 +585,7 @@ struct Fenster: View {
                         .help(plusTipp)
                 }
                 .padding(.horizontal, 4)
-                .frame(width: platz * CGFloat(f.spalten[i].zwoelftel) / 12, height: 32)
+                .frame(width: breiten[i], height: 32)
                 .background(RoundedRectangle(cornerRadius: 6).fill(hell ? toene.wahl : toene.knopf))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(
                     rot.contains(i) ? Color.warnrot : hell ? Color.tiefblau : toene.linie, lineWidth: 1))
@@ -482,7 +598,7 @@ struct Fenster: View {
 
     private func aendere(_ f: Teilform, _ i: Int, _ d: Int, _ m: Monitor) {
         var neu = f
-        neu.spalten[i].bereiche = min(3, max(1, neu.spalten[i].bereiche + d))
+        neu.spalten[i].hoehen = Teilform.gleich(min(3, max(1, f.spalten[i].bereiche + d)))
         setzeForm(neu, m)
     }
 
@@ -528,12 +644,13 @@ struct Fenster: View {
     private var ersterFreier: Int? { s.plaetze.firstIndex { $0 == nil } }
     /// Gibt es etwas zu speichern? Während einer Teilung immer (die laufende), sonst mindestens ein geteilter Monitor.
     /// Gibt es etwas zu speichern? Während einer Teilung die laufende, sonst nur eine Einstellung, die sich teilen ließe.
-    private var etwasZuSpeichern: Bool { !frei || kannTeilen }
+    private var etwasZuSpeichern: Bool { !bedienbar || kannTeilen }
 
     /// Klick auf einen Platz im Fenster: holt ihn in den Baukasten (gestartet wird mit „Teilen“, Entwurf 2b); während
     /// einer Teilung ist der Baukasten gesperrt — dann geschieht nichts.
     private func laden(_ p: Platz) {
-        guard frei else { return }
+        guard bedienbar else { return }
+        zugBeenden()
         frage = nil
         hover = nil
         let bekannt = Set(s.monitore.map(\.uuid))
@@ -623,7 +740,7 @@ struct Fenster: View {
             .contentShape(Rectangle())
             .onTapGesture { laden(p) }
             .onHover { drin in if drin { hoverPlatz = i } else if hoverPlatz == i { hoverPlatz = nil } }
-            .help(frei ? T.platzLadenTipp : T.platzLadenGesperrt)
+            .help(bedienbar ? T.platzLadenTipp : T.platzLadenGesperrt)
         } else {
             let kann = etwasZuSpeichern && passenderPlatz == nil
             HStack(spacing: 10) {
@@ -666,21 +783,29 @@ struct Fenster: View {
         .padding(.horizontal, 8).padding(.vertical, 7)
         .background(toene.wahl)
     }
+}
 
-    // MARK: Fuß
+// MARK: - Fuß
 
-    private var fuss: some View {
+/// Eigene Ansicht, damit der Fuß beim Ziehen einer Linie nicht mitrechnet: Er fragt macOS nach der Aufnahme-Erlaubnis, und jede
+/// Frage kostet rund 9 ms (gemessen; ein Bild hat 16,7).
+private struct Fuss: View {
+    @ObservedObject var ansicht: Ansicht
+    private var s: SitzungSteuerung { ansicht.sitzung }
+
+    var body: some View {
+        let aufnahme = s.bildschirmaufnahmeErlaubt, kurzbefehl = s.kurzbefehlDa      // je Aufbau nur einmal fragen
         VStack(alignment: .leading, spacing: 0) {
             Divider().padding(.horizontal, -16).padding(.top, 12)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 HStack(spacing: 0) {
-                    haken(T.aufnahmeKurz, ok: s.bildschirmaufnahmeErlaubt)
+                    haken(T.aufnahmeKurz, ok: aufnahme)
                     Text(" · ")
-                    haken(T.kurzbefehlKurz, ok: s.kurzbefehlDa)
+                    haken(T.kurzbefehlKurz, ok: kurzbefehl)
                 }
                 .fixedSize()
                 Spacer(minLength: 0)
-                if frei && s.teilungBeendenSichtbar {      // ohne laufende Teilung: gemerkte Rückkehr löschen
+                if s.zustand == .aus && s.teilungBeendenSichtbar {      // ohne laufende Teilung: gemerkte Rückkehr löschen
                     Button(T.teilungBeendenFenster) {
                         s.teilungVomNutzerBeenden()
                         ansicht.neuZeichnen()
@@ -693,9 +818,9 @@ struct Fenster: View {
             .font(.system(size: 12)).foregroundStyle(.secondary)
             .padding(.top, 10)
             // Immer nur ein Schritt: erst die Aufnahme, dann der Kurzbefehl.
-            if !s.bildschirmaufnahmeErlaubt {
+            if !aufnahme {
                 nachholZeile(T.erlaubnisHinweis, knopf: T.erlauben) { Erlaubnisse.aufnahmeErlauben() }
-            } else if !s.kurzbefehlDa {
+            } else if !kurzbefehl {
                 nachholZeile(T.kurzbefehlErklaerung, knopf: T.kurzbefehlHinzufuegen) { Erlaubnisse.kurzbefehlHinzufuegen() }
             }
             autostartZeile.padding(.top, 8)
@@ -748,6 +873,13 @@ struct Fenster: View {
             }
         }
     }
+}
+
+/// Vorgaben für Fensterbilder: Schalter, gewählte Linie, und ob sie gerade gezogen wird.
+struct Linienvorschau {
+    var frei = false
+    var auswahl: Linie?
+    var gezogen = false
 }
 
 /// Offene Rückfrage an einem Speicherplatz.

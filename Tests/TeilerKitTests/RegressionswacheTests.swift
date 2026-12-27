@@ -63,19 +63,33 @@ final class RegressionswacheTests: XCTestCase {
         }
     }
 
-    /// Ein 4K-Monitor (Sperrbreiten 3840/4096 Pixel) und ein 4096er: die Sperrregel greift in beiden Rechnungen gleich.
-    func test_neueGleichAlte_sperrbreiten() {
+    /// Ein 4K-Monitor (Sperrbreiten 3840/4096 Pixel) und ein 4096er: Wo die alte Rechnung bei „wie heute“ wegen einer Sperrbreite
+    /// absagte, weicht die neue aus; überall sonst liefern beide dasselbe.
+    func test_neueGleichAlte_sperrbreiten() throws {
+        let macbook = mon(1, 0, 0, 1512, 982, haupt: true)
+        var ausgewichen = 0
         for (b, h) in [(CGFloat(3840), CGFloat(2160)), (4096, 2304), (7680, 2160), (8192, 2304), (3840, 1620)] {
             for faktor in [1, 2] {
                 let m = mon(2, 1512, 0, b, h, faktor: faktor)
                 for teilung in Teilung.allCases {
                     for stufe in Stufe.allCases {
-                        vergleiche(m, [mon(1, 0, 0, 1512, 982, haupt: true)], teilung, stufe, .auto,
-                                   "\(b) × \(h) f\(faktor), \(teilung), \(stufe)")
+                        let fall = "\(b) × \(h) f\(faktor), \(teilung), \(stufe)"
+                        // Bei „wie heute“ wächst der Block nicht: „nicht möglich“ kann hier nur von einer Sperrbreite kommen.
+                        let alt = Result { try alteBerechneAufteilung(monitor: m, teilung: teilung, stufe: stufe, andere: [macbook]) }
+                        guard stufe == .wieHeute, case .failure(Aufteilungsfehler.stufeNichtMoeglich) = alt else {
+                            vergleiche(m, [macbook], teilung, stufe, .auto, fall)
+                            continue
+                        }
+                        let neu = try berechneAufteilung(monitor: m, form: teilung.form, stufe: stufe, andere: [macbook])
+                        XCTAssertFalse(neu.bereiche.contains { [3840, 4096].contains($0.pixel.width) }, fall)
+                        XCTAssertEqual(neu.block.size, m.rahmen.size, fall)
+                        XCTAssertEqual(neu.bereiche.reduce(0) { $0 + $1.rahmen.width * $1.rahmen.height }, b * h, fall)
+                        ausgewichen += 1
                     }
                 }
             }
         }
+        XCTAssertGreaterThan(ausgewichen, 0)
     }
 
     @discardableResult

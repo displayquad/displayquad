@@ -11,7 +11,6 @@ import TeilerKit
     var stufe: Stufe { get set }                  // UserDefaults; nicht möglich → die nächstgelegene mögliche
     var moeglicheTeilungen: [Teilung] { get }     // für den gewählten Monitor: geht mit mindestens einer Stufe
     var moeglicheStufen: [Stufe] { get }          // für Monitor + Teilung: `berechneAufteilung` wirft nicht
-    var bereichsgroessen: [CGSize] { get }        // verschiedene Bereichsgrößen (Punkte) bei der gewählten Stufe, für die Anzeige
     var rueckfrageflaechen: [[CGRect]] { get }    // je Monitor, wo die Rückfrage stehen kann: seine Bereiche oder sein Rahmen (leer ohne Teilung)
     var alleBereicheHabenBild: Bool { get }       // „Behalten“ erst dann klickbar
     var bildschirmaufnahmeErlaubt: Bool { get }

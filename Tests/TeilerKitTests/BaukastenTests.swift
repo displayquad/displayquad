@@ -46,7 +46,7 @@ final class BaukastenTests: XCTestCase {
         for fall in faelle {
             for (form, geht) in fall.erwartung {
                 for stufe in Stufe.allCases {
-                    let text = "\(fall.name), \(form.spalten.map { "\($0.zwoelftel)×\($0.bereiche)" }), \(stufe)"
+                    let text = "\(fall.name), \(form.spalten.map { "\($0.zwoelftel ?? 0)×\($0.bereiche)" }), \(stufe)"
                     do {
                         let a = try berechneAufteilung(monitor: fall.monitor, form: form, stufe: stufe, andere: fall.andere)
                         XCTAssertTrue(geht.contains(stufe), text)
@@ -198,15 +198,14 @@ final class BaukastenTests: XCTestCase {
     }
 
     func test_sperrbreite_inEinerForm() {
-        // ⅔ eines 2880 breiten Studios = 1920 Punkte = 3840 Pixel → bei „wie heute“ nicht möglich (wie heute bei ½).
+        // ⅔ eines 2880 breiten Studios = 1920 Punkte = 3840 Pixel → bei „wie heute“ gehen 2 Punkte an die Nachbarspalte.
         let form = Teilform([s(8, 1), s(4, 1)])
-        XCTAssertThrowsError(try berechneAufteilung(monitor: studioHaupt, form: form, andere: [])) {
-            XCTAssertEqual($0 as? Aufteilungsfehler, .stufeNichtMoeglich)
-        }
+        let studio = try? berechneAufteilung(monitor: studioHaupt, form: form, andere: [])
+        XCTAssertEqual(studio?.bereiche.map { $0.rahmen.width }, [1918, 962])
+        XCTAssertEqual(studio?.bereiche.map { $0.kachel.width }, [1918, 962])      // Bild weiter 1:1
         // ⅔ eines 3072 breiten Monitors = 2048 Punkte = 4096 Pixel → ebenso.
-        XCTAssertThrowsError(try berechneAufteilung(monitor: mon(2, 1512, 0, 3072, 1728), form: form, andere: [macbook])) {
-            XCTAssertEqual($0 as? Aufteilungsfehler, .stufeNichtMoeglich)
-        }
+        let breit = try? berechneAufteilung(monitor: mon(2, 1512, 0, 3072, 1728), form: form, andere: [macbook])
+        XCTAssertEqual(breit?.bereiche.map { $0.rahmen.width }, [2046, 1026])
         // [¼ | ¼ | ½] bei „am meisten“: ½ = 1440 → 1920 → 1918 Punkte; die Viertel bleiben 960.
         let a = try? berechneAufteilung(monitor: studioHaupt, form: Teilform([s(3, 1), s(3, 1), s(6, 1)]),
                                         stufe: .amMeisten, andere: [])

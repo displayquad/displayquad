@@ -3,7 +3,8 @@
 // Funktionen: Einordnen eines Endes (`Endeinordnung`) und der Riegel vor einem Wiederherstellungs-Versuch (`Riegelstand`).
 //
 // Schlüssel in UserDefaults (oberste Ebene; `pausiert` setzt auch die Notfall-Karte per `defaults write … pausiert -bool true`):
-//   gemerkteTeilungen   Wörterbuch Monitor-UUID → {form: [[zwoelftel, bereiche], …] (Teilform, links → rechts),
+//   gemerkteTeilungen   Wörterbuch Monitor-UUID → {form: [[zwoelftel, bereiche], …] (Teilform, links → rechts; ist eine Spalte
+//                       nicht glatt: [[breite, höhe, …], …] in 12 000steln),
 //                       teilung: Int (Rohwert der Vorlage — nur geschrieben, wenn die Form eine der fünf Vorlagen ist; so
 //                       liest eine ältere App-Fassung den Eintrag noch), stufe: Int, aktiv: Bool, zeit: Double (seit 1970)}
 //                       Lesen: gültiges `form` zuerst, sonst `teilung` → Vorlage; Kaputtes wird übersprungen.
@@ -257,7 +258,7 @@ public struct Gedaechtnis: @unchecked Sendable {
         guard !neu.isEmpty else { return }
         var roh = defaults.dictionary(forKey: Schluessel.eintraege) ?? [:]
         for (uuid, e) in neu {
-            var d: [String: Any] = ["form": e.form.spalten.map { [$0.zwoelftel, $0.bereiche] }, "stufe": e.stufe.rawValue,
+            var d: [String: Any] = ["form": Self.roh(e.form), "stufe": e.stufe.rawValue,
                                     "aktiv": e.aktiv, "zeit": e.zeit.timeIntervalSince1970]
             if let t = e.teilung { d["teilung"] = t.rawValue }     // ältere App-Fassung liest nur diesen Rohwert
             roh[uuid] = d
@@ -265,11 +266,21 @@ public struct Gedaechtnis: @unchecked Sendable {
         defaults.set(roh, forKey: Schluessel.eintraege)
     }
 
-    /// Liest `[[zwoelftel, bereiche], …]`; ungültig oder kaputt → nil (dann gilt der Rohwert `teilung`).
+    /// `[[zwoelftel, bereiche], …]` wie in Fassung 1.0, wenn alle Spalten glatt sind, sonst `[[breite, höhe, …], …]`.
+    private static func roh(_ form: Teilform) -> [[Int]] {
+        let glatt = form.spalten.compactMap { s in s.zwoelftel.map { [$0, s.bereiche] } }
+        return glatt.count == form.spalten.count ? glatt : form.spalten.map { [$0.breite] + $0.hoehen }
+    }
+
+    /// Liest beide Schreibweisen, erst die freie (Summe 12 000), dann die alte (Summe 12); ungültig oder kaputt → nil (dann gilt der
+    /// Rohwert `teilung`).
     private static func lese(form roh: Any?) -> Teilform? {
-        guard let paare = roh as? [[Int]], paare.allSatisfy({ $0.count == 2 }) else { return nil }
-        let f = Teilform(paare.map { Teilform.Spalte(zwoelftel: $0[0], bereiche: $0[1]) })
-        return f.istGueltig ? f : nil
+        guard let zeilen = roh as? [[Int]], zeilen.allSatisfy({ $0.count >= 2 }) else { return nil }
+        let frei = Teilform(zeilen.map { Teilform.Spalte(breite: $0[0], hoehen: Array($0.dropFirst())) })
+        if frei.istGueltig { return frei }
+        guard zeilen.allSatisfy({ $0.count == 2 }) else { return nil }
+        let glatt = Teilform(zeilen.map { Teilform.Spalte(zwoelftel: $0[0], bereiche: $0[1]) })
+        return glatt.istGueltig ? glatt : nil
     }
 }
 

@@ -27,7 +27,7 @@ struct AnordnungsBild: View {
                 ctx.fill(koerper, with: .color(.nachtblau))
                 if let rand { ctx.stroke(koerper, with: .color(rand), lineWidth: 0.8) }
                 let innen = r.insetBy(dx: klein ? 1.5 : 1.8, dy: klein ? 1.5 : 1.8)
-                for (_, t) in Baukasten.rechtecke(e.form) {
+                for (_, _, t) in Baukasten.rechtecke(e.form) {
                     ctx.fill(Path(roundedRect: teilFlaeche(t, in: innen, luecke: klein ? 1.1 : 1.4), cornerRadius: 0.8),
                              with: .color(.kachelblau))
                 }

@@ -8,9 +8,9 @@ Die App teilt einen Monitor in 2 bis 9 Bereiche. Ihr Mac behandelt jeden Bereich
 
 Webseite: [displayquad.com](https://displayquad.com) · [English version](README.md)
 
-<p align="center"><img src="docs/bilder/fenster-de.png" width="712" alt="Das DisplayQuad-Fenster: Monitore, Aufteilung und Größe wählen"></p>
+<p align="center"><img src="docs/bilder/fenster-de.png" width="884" alt="Das DisplayQuad-Fenster: Monitore, Aufteilung und Größe wählen"></p>
 
-<p align="center"><img src="docs/bilder/echt.jpg" width="712" alt="Bildschirmfoto eines Monitors mit drei Bereichen, jeder mit eigener Menüleiste"><br>
+<p align="center"><img src="docs/bilder/echt.jpg" width="884" alt="Bildschirmfoto eines Monitors mit drei Bereichen, jeder mit eigener Menüleiste"><br>
 <sub>Echtes Bildschirmfoto: ein Monitor mit drei Bereichen. Jeder hat oben seine eigene Menüleiste, die Zeile mit dem Apfel.</sub></p>
 
 ## Was die App macht
@@ -19,6 +19,7 @@ Webseite: [displayquad.com](https://displayquad.com) · [English version](README
   Bereich hat auch eigene Schreibtische (Apple nennt sie „Spaces“), zwischen denen Sie einzeln wechseln.
 - **So viele Bereiche, wie Sie brauchen:** bis zu drei nebeneinander und bis zu drei übereinander. Auf einen großen
   Monitor passen mehr als auf einen kleinen.
+- **Breite und Höhe nach Wunsch:** Ziehen Sie im Fenster die Linien zwischen den Bereichen, senkrecht und waagerecht.
 - **Mehrere Monitore:** Teilen Sie einen davon oder alle, zusammen bis zu 12 Bereiche. Auch der Bildschirm eines MacBook
   lässt sich teilen.
 - **Aufteilungen speichern:** Klicken Sie im Fenster auf *Speichern*. DisplayQuad merkt sich bis zu fünf für die Monitore, die
@@ -78,10 +79,13 @@ Sie dort ansehen.
 ## Teilen und wieder beenden
 
 1. **Fenster öffnen.** DisplayQuad sitzt ganz oben am Bildschirm, rechts in der Zeile mit der Uhr. Klicken Sie dort auf das
-   Symbol mit den vier Kacheln und dann auf **Fenster öffnen …**
+   Symbol mit den vier Kacheln und dann auf **Fenster öffnen …** Sehen Sie das Symbol nicht, hilft der erste Punkt unter
+   „Wenn etwas nicht klappt“.
 2. **Aufteilung wählen.** Klicken Sie den Monitor an, den Sie teilen möchten. Wählen Sie dann, wie viele Bereiche
-   nebeneinander und übereinander liegen sollen. Zum Ausprobieren genügen 2 Spalten. Die Breite ändern Sie, indem Sie im Bild
-   den weißen Griff zwischen den Spalten ziehen.
+   nebeneinander und übereinander liegen sollen. Zum Ausprobieren genügen 2 Spalten. Soll ein Bereich
+   breiter oder höher sein, ziehen Sie im Bild den weißen Griff auf der Linie, zum Beispiel nach rechts. Mit **Raster** rastet
+   die Linie an festen Stellen ein, zum Beispiel in der Mitte. Mit **Frei** bleibt sie dort, wo Sie loslassen. Umschalten können
+   Sie oben im Fenster. Bewegt sich die Linie nicht, versuchen Sie es mit **Frei**. Sie hält an, bevor ein Bereich zu klein wird.
 3. **Teilen.** Klicken Sie auf den blauen Knopf, zum Beispiel **2 Bereiche teilen**. Das alte Bild bleibt einige Sekunden
    stehen und wird kurz dunkel, dann erscheinen die Bereiche. Das ist normal. Beim ersten Mal fragt die App danach
    **Aufteilung behalten?** Klicken Sie innerhalb von 15 Sekunden auf **Behalten**. Tun Sie nichts, ist Ihr Monitor danach
@@ -116,8 +120,8 @@ Menü jederzeit anklicken.
   dem Entsperren.
 - **Nach einem Update von macOS** kann es sein, dass die App erst angepasst werden muss. Sie nutzt eine Technik von Apple,
   die nicht offiziell beschrieben ist.
-- **Womit wir getestet haben:** MacBook Pro (M5 Max) mit zwei Studio Displays und Mac mini (M2) mit einem Breitbild-Monitor
-  (3440 × 1440), beide mit macOS 27.3. Eine frühere Fassung lief auch auf einem MacBook Air (M2) mit einem Studio Display.
+- **Womit wir getestet haben:** MacBook Pro (M5 Max) mit zwei Studio Displays und macOS 27.3. Frühere Fassungen liefen auch
+  auf einem Mac mini (M2) mit einem Breitbild-Monitor (3440 × 1440) und auf einem MacBook Air (M2) mit einem Studio Display.
   Nicht getestet: ein iPad als zweiter Bildschirm (Sidecar), kabellose Bildschirme (AirPlay), Adapter mit DisplayLink und
   hochkant gestellte Monitore.
 
@@ -126,7 +130,8 @@ Menü jederzeit anklicken.
 - **Ich finde DisplayQuad nicht:** Unten im Dock gibt es kein Symbol. Klicken Sie im Ordner „Programme“ doppelt auf
   DisplayQuad. Dann ist das Symbol mit den vier Kacheln oben rechts am Bildschirm, und ein weiterer Doppelklick öffnet das
   Fenster. Nach einem Neustart Ihres Mac ist das wieder nötig. Soll es von selbst gehen, klicken Sie im Fenster auf **Beim
-  Anmelden starten**.
+  Anmelden starten**. Ist die Zeile oben sehr voll, vor allem in einem schmalen Bereich, zeigt Ihr Mac nicht alle Symbole.
+  Auch dann öffnet der Doppelklick das Fenster. Klicken Sie dort auf **Teilung beenden**, wenn Sie fertig sind.
 - **Es steht weiter „✗ Aufnahme“ da:** Öffnen Sie Systemeinstellungen → Datenschutz & Sicherheit → Aufnahme von Bildschirm &
   Systemaudio. Klicken Sie in der Liste auf DisplayQuad und darunter auf das Minuszeichen. Klicken Sie danach im Fenster von
   DisplayQuad noch einmal auf **Erlauben** und machen Sie weiter wie in Schritt 5 beim Installieren.

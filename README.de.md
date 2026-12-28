@@ -10,8 +10,8 @@ Webseite: [displayquad.com](https://displayquad.com) · [English version](README
 
 <p align="center"><img src="docs/bilder/fenster-de.png" width="884" alt="Das DisplayQuad-Fenster: Monitore, Aufteilung und Größe wählen"></p>
 
-<p align="center"><img src="docs/bilder/echt.jpg" width="884" alt="Bildschirmfoto eines Monitors mit drei Bereichen, jeder mit eigener Menüleiste"><br>
-<sub>Echtes Bildschirmfoto: ein Monitor mit drei Bereichen. Jeder hat oben seine eigene Menüleiste, die Zeile mit dem Apfel.</sub></p>
+<p align="center"><img src="docs/bilder/monitor-de.jpg" width="884" alt="Ein Monitor, davor schweben seine vier Bereiche wie vier einzelne Bildschirme"><br>
+<sub>Ein Monitor mit vier Bereichen, hier zum Verstehen auseinandergezogen. Nachgestellt, Bilder künstlich erzeugt.</sub></p>
 
 ## Was die App macht
 

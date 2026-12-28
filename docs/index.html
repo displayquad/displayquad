@@ -139,6 +139,47 @@ footer nav{display:flex;gap:24px}
   .formen{gap:20px 16px}
   .zeilen{margin-top:40px}
 }
+
+/* ===== Entwurf 1: Himmel, Schreibtisch, Monitor zum Anfassen ===== */
+:root{--nacht:#14224a;--tief:#2459d6;--tief-hover:#1b49b8;--leise:#4d587a;--linie:#d3dcec;--mb:max(51.7vw,min(74vw,(100vh - 400px)*1.81));--kb:max(var(--mb),min(860px,100vw - 48px))}
+body,h1,h2,h3{font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;letter-spacing:-.008em}
+.leiste{position:absolute;left:0;right:0;background:none;border:0}
+.leiste .breit{max-width:none;padding:0;width:var(--kb);height:64px}
+main{overflow-x:clip}
+.himmel{position:relative;height:calc(var(--mb)*.553 + 284px);overflow:hidden;background:linear-gradient(90deg,#a6cef0,#55a1e3)}
+.tisch{position:absolute;max-width:none;width:calc(var(--mb)/.517);left:calc(50% - var(--mb)/.517*.4995);top:calc(226px - var(--mb)*.264);--rand:calc(max(0px,226px - var(--mb)*.264)*2.4);-webkit-mask-image:linear-gradient(transparent,#000 var(--rand));mask-image:linear-gradient(transparent,#000 var(--rand))}
+.oben{position:relative;width:var(--kb);margin:0 auto;padding:66px 0 14px;height:226px;display:grid;grid-template-columns:auto minmax(0,390px);justify-content:space-between;gap:36px;align-items:center}
+h1{font-size:clamp(34px,min(3.9vw,6.2vh),60px);line-height:1.06;font-weight:700;letter-spacing:-.025em;margin:0;white-space:pre-line}
+.neben p{font-size:16.5px;line-height:1.38;font-weight:500}
+.neben .knopf{margin-top:12px;padding:10px 22px}
+.knopf{border-radius:7px}
+.schirm{position:absolute;left:50%;top:226px;width:calc(var(--mb) + 4px);height:calc(var(--mb)*.553 + 4px);margin-left:calc(var(--mb)/-2 - 1px);margin-top:-2px;background:#0a0c10;overflow:hidden}
+.feld{position:absolute;border:0;padding:0;background:#0a0c10;overflow:hidden;cursor:pointer;transition:left .55s cubic-bezier(.3,.8,.3,1),top .55s cubic-bezier(.3,.8,.3,1),width .55s cubic-bezier(.3,.8,.3,1),height .55s cubic-bezier(.3,.8,.3,1)}
+.feld img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+.feld:focus-visible{outline:3px solid #8fb8ff;outline-offset:-3px;z-index:2}
+.pult{width:var(--kb);margin:0 auto;padding:20px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center}
+.wahl{display:flex;gap:10px}
+.wahl button{border:0;background:none;padding:5px;border-radius:7px;cursor:pointer;width:76px}
+.wahl button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--tief)}
+.wahl svg{width:100%;height:auto}
+.pult p{font-size:15px;line-height:1.4;color:var(--leise)}.pult small{font-size:13px;white-space:nowrap}
+.kino{padding:112px 0}.kino>.breit::before{display:none}
+.kino>.breit{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px;align-items:center}
+.kino img{border-radius:4px}.kino h2{font-size:clamp(28px,3.2vw,40px)}.kino p{margin-top:14px;font-size:18px}.kino .knopf{margin-top:24px}.kino .hinweis{font-size:15px;margin-top:18px}
+.formen{display:none}.echt{margin-top:44px}.echt img{width:100%;height:auto;border-radius:6px}.echt figcaption{font-size:15px;color:var(--leise);margin-top:12px}
+.ablauf>div{position:sticky;top:32px}
+@media (max-width:900px){
+  .ablauf>div{position:static}
+  :root{--mb:calc(100vw - 32px);--kb:var(--mb)}
+  .oben{display:block;height:auto;padding-top:76px}.neben{margin-top:14px}
+  .himmel{height:auto;padding-bottom:calc(var(--mb)*.12)}
+  .schirm{position:relative;top:auto;margin-top:28px}
+  .tisch{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%);top:auto;bottom:calc(var(--mb)*-.151)}
+  .pult{grid-template-columns:minmax(0,1fr);gap:12px}.wahl{justify-content:space-between;gap:4px}.wahl button{width:auto;flex:1}
+  .kino{padding:72px 0}.kino>.breit{grid-template-columns:minmax(0,1fr);gap:28px}
+}
+@media (prefers-reduced-motion:reduce){.feld,.feld img{transition:none}}
+
 </style>
 </head>
 <body class="en">
@@ -160,39 +201,20 @@ footer nav{display:flex;gap:24px}
 </header>
 
 <main>
-<div class="buehne breit">
-  <img class="icon" src="bilder/icon.png" alt="" width="92" height="92">
-  <h1>DisplayQuad</h1>
-  <p class="unter">
-    <span lang="en">Turns one monitor into several. A film fills the left side while you write your emails on the right.</span>
-    <span lang="de">Macht aus einem Monitor mehrere. Links läuft ein Film im Vollbild, rechts schreiben Sie Ihre E-Mails.</span>
-  </p>
-  <div class="knoepfe">
-    <a class="knopf" href="https://github.com/displayquad/displayquad/releases/latest/download/DisplayQuad.dmg">
-      <span lang="en">Download DisplayQuad</span><span lang="de">DisplayQuad herunterladen</span>
-    </a>
-    <a class="knopf zweit" lang="en" href="https://youtu.be/7hV_Kmsb_R0">Watch the film (YouTube, 2 minutes)</a>
-    <a class="knopf zweit" lang="de" href="https://youtu.be/DiKraKNbBVw">Film ansehen (YouTube, 2 Minuten)</a>
+<div class="himmel">
+  <img class="tisch" src="bilder/tisch.jpg" alt="">
+  <div class="oben">
+    <h1 id="satz" aria-live="polite">One monitor
+becomes four.</h1>
+    <div class="neben"><p><span lang="en">DisplayQuad splits your Mac monitor into two to nine areas. Each one behaves like a display of its own.</span><span lang="de">DisplayQuad teilt Ihren Mac-Monitor in zwei bis neun Bereiche. Jeder verhält sich wie ein eigener Bildschirm.</span></p><a class="knopf" href="https://github.com/displayquad/displayquad/releases/latest/download/DisplayQuad.dmg"><span lang="en">Download DisplayQuad</span><span lang="de">DisplayQuad herunterladen</span></a></div>
   </div>
-  <p class="hinweis">
-    <span lang="en">Free · for Macs with an Apple chip · macOS 27 or later · <a href="#requirements">Will it run on my Mac?</a></span>
-    <span lang="de">Kostenlos · für Macs mit Apple-Chip · ab macOS 27 · <a href="#requirements">Läuft das auf meinem Mac?</a></span>
-  </p>
-  <figure class="film">
-    <video id="film" src="bilder/schleife.mp4" poster="bilder/schleife.jpg" width="1280" height="720" autoplay muted loop playsinline
-      aria-label="Simulated demo: one monitor with two areas. A swipe switches the full-screen window on the left; the right area stays as it is."></video>
-    <figcaption>
-      <span><span lang="en">Simulated demo: the left side switches, the right side stays as it is.</span><span lang="de">Nachgestellte Vorführung: Links wird umgeschaltet, rechts bleibt alles, wie es ist.</span></span>
-      <button type="button" id="filmknopf"><span lang="en">Pause</span><span lang="de">Anhalten</span></button>
-    </figcaption>
-  </figure>
-  <figure class="film">
-    <img src="bilder/echt.jpg" width="2000" height="1125" loading="lazy" style="display:block;width:100%;height:auto;border-radius:8px"
-      alt="Screenshot of one monitor with three areas: a document on the left, notes at the top right, a picture at the bottom right. Each area has its own menu bar.">
-    <figcaption><span><span lang="en">Real screenshot: one monitor with three areas. Each has its own menu bar at the top, the row with the Apple symbol.</span><span lang="de">Echtes Bildschirmfoto: ein Monitor mit drei Bereichen. Jeder hat oben seine eigene Menüleiste, die Zeile mit dem Apfel.</span></span></figcaption>
-  </figure>
+  <div class="schirm" id="schirm"></div>
 </div>
-
+<div class="pult">
+  <div class="wahl" id="wahl" role="group" aria-label="Layout / Aufteilung"></div>
+  <p><span lang="en">Try it: pick a layout. Then click inside an area: only that one changes, all the others stay put.</span><span lang="de">Probieren Sie es aus: Wählen Sie eine Aufteilung. Klicken Sie dann in einen Bereich: Nur dieser wechselt, alle anderen bleiben stehen.</span> <small><span lang="en">Simulated, images are computer-generated.</span><span lang="de">Nachgestellt, Bilder künstlich erzeugt.</span></small></p>
+</div>
+<section class="kino"><div class="breit" lang="en"><a class="standbild" href="https://youtu.be/7hV_Kmsb_R0" tabindex="-1" aria-hidden="true"><img src="bilder/fleck-en.jpg" alt="" loading="lazy"></a><div><h2>There is just one small stain.</h2><p>The film about the app, two minutes.</p><a class="knopf" href="https://youtu.be/7hV_Kmsb_R0">Watch the film (YouTube, 2 minutes)</a><p class="hinweis"><span lang="en">Free, for Macs with an Apple chip and macOS 27 or later. <a href="#requirements">Will it run on my Mac?</a></span><span lang="de">Kostenlos, für Macs mit Apple-Chip ab macOS 27. <a href="#requirements">Läuft das auf meinem Mac?</a></span></p></div></div><div class="breit" lang="de"><a class="standbild" href="https://youtu.be/DiKraKNbBVw" tabindex="-1" aria-hidden="true"><img src="bilder/fleck-de.jpg" alt="" loading="lazy"></a><div><h2>Es gibt nur einen kleinen Fleck.</h2><p>Der Film zur App, zwei Minuten.</p><a class="knopf" href="https://youtu.be/DiKraKNbBVw">Film ansehen (YouTube, 2 Minuten)</a><p class="hinweis"><span lang="en">Free, for Macs with an Apple chip and macOS 27 or later. <a href="#requirements">Will it run on my Mac?</a></span><span lang="de">Kostenlos, für Macs mit Apple-Chip ab macOS 27. <a href="#requirements">Läuft das auf meinem Mac?</a></span></p></div></div></section>
 <section id="how">
   <div class="breit">
     <h2><span lang="en">How it works</span><span lang="de">So funktioniert es</span></h2>
@@ -231,6 +253,8 @@ footer nav{display:flex;gap:24px}
   <div class="breit">
     <h2><span lang="en">Two to nine areas on one monitor</span><span lang="de">Zwei bis neun Bereiche auf einem Monitor</span></h2>
     <div class="formen" id="formen"></div>
+<figure class="echt"><img lang="en" src="bilder/monitor-en.jpg" alt="A monitor on a desk. Its four areas float in front of it like four separate displays: a film, a calendar, a meeting and pictures of birds." width="1840" height="970" loading="lazy"><img lang="de" src="bilder/monitor-de.jpg" alt="Ein Monitor auf einem Schreibtisch. Vor ihm schweben seine vier Bereiche wie vier einzelne Bildschirme: ein Film, ein Kalender, eine Besprechung und Bilder von Vögeln." width="1840" height="970" loading="lazy">
+    <figcaption><span lang="en">One monitor with four areas, pulled apart here to show the idea. Simulated, images are computer-generated.</span><span lang="de">Ein Monitor mit vier Bereichen, hier zum Verstehen auseinandergezogen. Nachgestellt, Bilder künstlich erzeugt.</span></figcaption></figure>
     <div class="zeilen">
       <div>
         <h3><span lang="en">Each area on its own</span><span lang="de">Jeder Bereich für sich</span></h3>
@@ -445,36 +469,55 @@ footer nav{display:flex;gap:24px}
 </footer>
 
 <script>
+// Der Monitor zum Ausprobieren: je Spalte [Breite, [Höhen]]. K = Inhalt je Bereich, zwei Schreibtische [erster, zweiter]; * = Bild je Sprache.
+(function(){
+  var T={1:[[1,[1]]],2:[[.5,[1]],[.5,[1]]],3:[[.7194,[1]],[.2806,[.5595,.4405]]],4:[[.5,[.5,.5]],[.5,[.5,.5]]],9:[[1/3,[1/3,1/3,1/3]],[1/3,[1/3,1/3,1/3]],[1/3,[1/3,1/3,1/3]]]};
+  var K={1:[["eins*"]],2:[["z1*","eule"],["z2*","hund"]],3:[["d1*","auto-blau"],["d2*","eule"],["d3*","hund"]],4:[["f2*","auto-blau"],["f5*","voegel"],["f3*","haengematte-mann"],["f6*","eule"]],
+    9:[["f1*","nest1"],["f4*","auto-blau"],["f7*","nest2"],["f2*","haengematte-mann"],["f5*","nest3"],["f8*","eule"],["f3*","hund"],["f6*","nest4"],["f9*","nest5"]]};
+  var N={de:{1:"Das hier ist\nein Monitor.",2:"Aus einem Monitor\nwerden zwei.",3:"Aus einem Monitor\nwerden drei.",4:"Aus einem Monitor\nwerden vier.",9:"Aus einem Monitor\nwerden neun."},en:{1:"This is\none monitor.",2:"One monitor\nbecomes two.",3:"One monitor\nbecomes three.",4:"One monitor\nbecomes four.",9:"One monitor\nbecomes nine."}};
+  var schirm,wahl,satz,l="en",n=1,felder=[],tisch=[],runde=0,ruhig=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function bild(k){var i=new Image();i.src="bilder/"+k.replace("*","-"+l)+".jpg";i.alt="";i.draggable=false;return i}
+  function vor(k,t){K[k].forEach(function(b){if(b[t])bild(b[t])})}   // schon laden, bevor es gebraucht wird
+  function fuelle(){runde++;K[n].forEach(function(k,i){felder[i].innerHTML="";felder[i].appendChild(bild(k[tisch[i]]))})}
+  function teile(k){
+    var x=0,i=0,L=.32; n=k;tisch=K[k].map(function(){return 0});
+    T[k].forEach(function(s){var y=0,xr=x+s[0];s[1].forEach(function(h){var f=felder[i++].style,yr=y+h;felder[i-1].hidden=false;
+      f.left=(x?x*100+L/2:0)+"%";f.top=(y?y*100+L*.9:0)+"%";f.width=(s[0]*100-(x?L/2:0)-(xr<.999?L/2:0))+"%";f.height=(h*100-(y?L*.9:0)-(yr<.999?L*.9:0))+"%";y=yr});x=xr});
+    for(;i<felder.length;i++)felder[i].hidden=true;
+    fuelle();satz.textContent=N[l][n];wahl.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.n===n))})}
+  function wische(i){   // wie ein Wisch mit drei Fingern: nur dieser Bereich wechselt seinen Schreibtisch, beim nächsten Klick zurück
+    var k=K[n][i],f=felder[i];if(k.length<2)return;var hin=tisch[i]===0,r=runde;tisch[i]=hin?1:0;var neu=bild(k[tisch[i]]);
+    function los(){if(r!==runde)return;if(ruhig){f.innerHTML="";f.appendChild(neu);return}
+      var alt=f.lastChild;neu.style.transform="translateX("+(hin?"":"-")+"100%)";f.appendChild(neu);neu.getBoundingClientRect();neu.style.transform="";alt.style.transform="translateX("+(hin?"-":"")+"100%)";setTimeout(function(){alt.remove()},520)}
+    neu.decode().then(los,los)}
+  function klein(k){var B=160,H=90,r=5,g=3,x=r,s="";T[k].forEach(function(c){var b=(B-2*r-g*(T[k].length-1))*c[0],y=r;c[1].forEach(function(h){var hh=(H-2*r-g*(c[1].length-1))*h;s+='<rect x="'+x+'" y="'+y+'" width="'+b+'" height="'+hh+'" rx="2" fill="#8fb8ff"/>';y+=hh+g});x+=b+g});return '<svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="6" fill="#1e2433"/>'+s+"</svg>"}
+  document.addEventListener("sprache",function(e){l=e.detail;if(!schirm)start();else{satz.textContent=N[l][n];fuelle()}
+    wahl.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-label",l==="de"?(b.dataset.n==="1"?"nicht geteilt":b.dataset.n+" Bereiche"):(b.dataset.n==="1"?"not split":b.dataset.n+" areas"))});
+    felder.forEach(function(f,i){f.setAttribute("aria-label",(l==="de"?"Bereich "+(i+1)+": Schreibtisch wechseln":"Area "+(i+1)+": switch desktop"))})});
+  function start(){
+    schirm=document.getElementById("schirm");wahl=document.getElementById("wahl");satz=document.getElementById("satz");var angefasst=false,ziel=+(location.hash.match(/^#([1-9])$/)||[])[1];
+    for(var i=0;i<9;i++)(function(i){var f=document.createElement("button");f.type="button";f.className="feld";f.style.left=f.style.top="50%";f.style.width=f.style.height="0";f.addEventListener("click",function(){wische(i)});schirm.appendChild(f);felder.push(f)})(i);
+    [1,2,3,4,9].forEach(function(k){var b=document.createElement("button");b.type="button";b.dataset.n=k;b.innerHTML=klein(k);b.addEventListener("click",function(){angefasst=true;teile(k);vor(k,1)});b.addEventListener("pointerenter",function(){vor(k,0)});wahl.appendChild(b)});
+    if(ruhig||K[ziel])teile(K[ziel]?ziel:4);else{teile(1);vor(4,0);setTimeout(function(){if(!angefasst)teile(4)},1600);setTimeout(function(){vor(4,1)},3000)}}
+})();
 (function(){
   var kopf={
     en:{t:document.title,
-        d:document.querySelector("meta[name=description]").content,
-        f:document.getElementById("film").getAttribute("aria-label")},
+        d:document.querySelector("meta[name=description]").content},
     de:{t:"DisplayQuad – Ein Monitor, mehrere Bildschirme am Mac",
-        d:"DisplayQuad macht aus einem Monitor mehrere: links ein Film, rechts Ihre E-Mails. Kostenlos, für Macs mit Apple-Chip ab macOS 27.",
-        f:"Nachgestellte Vorführung: ein Monitor mit zwei Bereichen. Ein Wisch wechselt links das Vollbild-Fenster, der rechte Bereich bleibt, wie er ist."}
+        d:"DisplayQuad macht aus einem Monitor mehrere: links ein Film, rechts Ihre E-Mails. Kostenlos, für Macs mit Apple-Chip ab macOS 27."}
   };
-  var film=document.getElementById("film"), knopf=document.getElementById("filmknopf");
 
   function waehleSprache(l){
-    document.body.className=l; document.documentElement.lang=l;
+    document.body.className=l; document.dispatchEvent(new CustomEvent("sprache",{detail:l})); document.documentElement.lang=l;
     document.title=kopf[l].t;
     document.querySelector("meta[name=description]").content=kopf[l].d;
-    film.setAttribute("aria-label",kopf[l].f);
     document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.sprache===l))});
   }
   document.querySelectorAll(".sprache button").forEach(function(b){b.addEventListener("click",function(){waehleSprache(b.dataset.sprache)})});
   // Die Seite beginnt immer auf Englisch; Deutsch gibt es mit einem Klick auf „DE“.
   waehleSprache("en");
 
-  // Schleife: anhalten/abspielen; bei „Bewegung reduzieren“ startet sie nicht von selbst.
-  function beschrifte(){
-    knopf.innerHTML=film.paused?'<span lang="en">Play</span><span lang="de">Abspielen</span>':'<span lang="en">Pause</span><span lang="de">Anhalten</span>';
-  }
-  film.addEventListener("play",beschrifte); film.addEventListener("pause",beschrifte);
-  knopf.addEventListener("click",function(){film.paused?film.play():film.pause()});
-  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){film.removeAttribute("autoplay");film.pause()}
-  beschrifte();
 
   // Führt ein Verweis in einen zugeklappten Abschnitt, klappt er auf.
   function klappeAuf(){

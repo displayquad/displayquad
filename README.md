@@ -10,8 +10,8 @@ Website: [displayquad.com](https://displayquad.com) · [Deutsche Fassung](README
 
 <p align="center"><img src="docs/bilder/fenster-en.png" width="884" alt="The DisplayQuad window: choose displays, layout and size"></p>
 
-<p align="center"><img src="docs/bilder/echt.jpg" width="884" alt="Screenshot of one monitor with three areas, each with its own menu bar"><br>
-<sub>Real screenshot: one monitor with three areas. Each has its own menu bar at the top, the row with the Apple symbol.</sub></p>
+<p align="center"><img src="docs/bilder/monitor-en.jpg" width="884" alt="A monitor with its four areas floating in front of it like four separate displays"><br>
+<sub>One monitor with four areas, pulled apart here to show the idea. Simulated, images are computer-generated.</sub></p>
 
 ## What the app does
 
